@@ -122,6 +122,8 @@ export class GannarStack extends cdk.Stack {
         DB_POOL_MAX: '20',
         EXPOSURE_SHARDS: '8',
         LOG_LEVEL: 'info',
+        // Rechazos y solicitudes lentas siempre; 1 de cada 20 decisiones aceptadas (ver README, costos).
+        LOG_ACCEPTED_SAMPLE: '0.05',
         // RDS exige TLS. Cifrado sin verificar el certificado: el tráfico va por subredes privadas.
         // Endurecimiento posible: incluir el bundle de CA de RDS y usar verify-full.
         PGSSLMODE: 'no-verify',

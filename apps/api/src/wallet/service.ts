@@ -90,6 +90,8 @@ interface Logger {
 export interface WalletOptions {
   exposureShards: number;
   defaultPlayerBalance: string;
+  /** Fracción (0-1) de decisiones ACEPTADAS que se loguean. Los rechazos y las lentas siempre se loguean. */
+  logAcceptedSample?: number;
 }
 
 const available = (balance: string, reserved: string) => fromCents(toCents(balance) - toCents(reserved));
@@ -166,7 +168,12 @@ export class WalletService {
     stages.totalMs = totalMs;
     for (const [k, v] of Object.entries(stages)) this.metrics.observe(`reserve.${k}`, v);
     this.metrics.inc(`reserve.${response.decision.toLowerCase()}`);
-    this.log.info(
+    // A 1000 req/s una línea por decisión son ~1,3 TB de logs al mes. Los rechazos (lo que hay que
+    // poder explicar) y las lentas siempre se loguean; las aceptadas se muestrean. Todas las
+    // decisiones, con su motivo y tiempos, quedan además guardadas en la tabla bets.
+    const sample = this.opts.logAcceptedSample ?? 1;
+    const mustLog = response.decision === 'REJECTED' || totalMs > 100 || sample >= 1 || Math.random() < sample;
+    if (mustLog) this.log.info(
       {
         evt: 'reserve',
         reserveId: req.reserveId,

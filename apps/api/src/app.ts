@@ -55,7 +55,11 @@ export async function buildApp({ config, db, rules }: AppDeps): Promise<{ app: F
   const wallet = new WalletService(
     db,
     rules,
-    { exposureShards: config.exposureShards, defaultPlayerBalance: config.defaultPlayerBalance },
+    {
+      exposureShards: config.exposureShards,
+      defaultPlayerBalance: config.defaultPlayerBalance,
+      logAcceptedSample: config.logAcceptedSample,
+    },
     metrics,
     app.log,
   );
