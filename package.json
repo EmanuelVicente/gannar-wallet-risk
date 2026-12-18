@@ -1,0 +1,29 @@
+{
+  "name": "gannar-wallet-risk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Billetera con gestión de riesgo para apuestas deportivas (prueba técnica GANNAR)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:migrate": "npm run migrate -w @gannar/api",
+    "dev:api": "npm run dev -w @gannar/api",
+    "dev:web": "npm run dev -w @gannar/web",
+    "simulate": "npm run start -w @gannar/simulator",
+    "build": "npm run build -ws --if-present",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "lint": "eslint .",
+    "test": "npm run test -w @gannar/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
