@@ -1,0 +1,21 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: load/wallet.k6.js
+        output: -
+     scenarios: (100.00%) 2 scenarios, 2400 max VUs, 1m10s max duration (incl. graceful stop):
+              * bets: 800.00 iterations/s for 40s (maxVUs: 300-2000, exec: bet, gracefulStop: 30s)
+              * hot: 30.00 iterations/s for 40s (maxVUs: 50-400, exec: hotPlayer, gracefulStop: 30s)
+=== Resultado ===
+solicitudes: 106041  (2650 req/s)
+todas      avg=144.2  p50=111.5  p95=457.7  p99=616.3  max=945.2 ms
+reserve    avg=205.3  p50=169.9  p95=569.2  p99=656.9  max=945.2 ms
+debit      avg=99.0  p50=80.8  p95=273.1  p99=320.3  max=494.2 ms
+settle     avg=111.7  p50=97.2  p95=295.5  p99=350.4  max=515.7 ms
+cancel     avg=113.5  p50=96.2  p95=294.0  p99=346.2  max=429.0 ms
+aceptadas=31995 rechazadas=5495 replays=2531 settle_antes_de_debit=1492
+errores_de_servidor=0 decisiones_cambiadas=0
+time="2026-12-18T09:34:41-03:00" level=error msg="thresholds on metrics 'http_req_duration, http_req_duration{op:cancel}, http_req_duration{op:debit}, http_req_duration{op:reserve}, http_req_duration{op:settle}' have been crossed"

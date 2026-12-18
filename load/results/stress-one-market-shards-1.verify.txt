@@ -1,0 +1,12 @@
+                   garantia                   | violations | resultado 
+----------------------------------------------+------------+-----------
+ saldo_negativo_o_reserva_sin_respaldo        |          0 | OK
+ saldo_no_coincide_con_libro                  |          0 | OK
+ movimiento_duplicado_por_apuesta             |          0 | OK
+ rechazada_con_movimientos                    |          0 | OK
+ estado_inconsistente_con_libro               |          0 | OK
+ exposicion_no_coincide_con_apuestas_abiertas |          0 | OK
+ exposicion_supera_tope                       |          0 | OK
+(7 rows)
+
+DO

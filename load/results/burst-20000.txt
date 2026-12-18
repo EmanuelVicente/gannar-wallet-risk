@@ -1,0 +1,90 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown user config "python". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Fin de partido: 20000 apuestas cobradas y luego 20000 resultados en 60 s -> http://127.0.0.1:4200
+[  0s] intentos=4319 ok=4286 rechazadas=0 cobros=4041 ganadas=0 perdidas=0 anuladas=0 res.antes.cobro=0 reintentos=0 duplicados=0 err=0 p99=0ms
+[  0s] intentos=9988 ok=9944 rechazadas=0 cobros=9442 ganadas=0 perdidas=0 anuladas=0 res.antes.cobro=0 reintentos=0 duplicados=0 err=0 p99=0ms
+[  0s] intentos=15816 ok=15776 rechazadas=0 cobros=14961 ganadas=0 perdidas=0 anuladas=0 res.antes.cobro=0 reintentos=0 duplicados=0 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=18989 ganadas=78 perdidas=104 anuladas=0 res.antes.cobro=4 reintentos=0 duplicados=18 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19020 ganadas=346 perdidas=472 anuladas=0 res.antes.cobro=40 reintentos=0 duplicados=73 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19055 ganadas=629 perdidas=823 anuladas=0 res.antes.cobro=73 reintentos=0 duplicados=147 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19083 ganadas=889 perdidas=1207 anuladas=0 res.antes.cobro=107 reintentos=0 duplicados=214 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19121 ganadas=1180 perdidas=1551 anuladas=0 res.antes.cobro=140 reintentos=0 duplicados=269 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19142 ganadas=1469 perdidas=1921 anuladas=0 res.antes.cobro=165 reintentos=0 duplicados=338 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19178 ganadas=1765 perdidas=2265 anuladas=0 res.antes.cobro=193 reintentos=0 duplicados=408 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19209 ganadas=2051 perdidas=2625 anuladas=0 res.antes.cobro=220 reintentos=0 duplicados=485 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19236 ganadas=2356 perdidas=2962 anuladas=0 res.antes.cobro=260 reintentos=0 duplicados=546 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19273 ganadas=2651 perdidas=3304 anuladas=0 res.antes.cobro=294 reintentos=0 duplicados=611 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19302 ganadas=2919 perdidas=3681 anuladas=0 res.antes.cobro=336 reintentos=0 duplicados=678 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19341 ganadas=3207 perdidas=4032 anuladas=0 res.antes.cobro=366 reintentos=0 duplicados=757 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19371 ganadas=3488 perdidas=4400 anuladas=0 res.antes.cobro=401 reintentos=0 duplicados=835 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19419 ganadas=3765 perdidas=4748 anuladas=0 res.antes.cobro=438 reintentos=0 duplicados=901 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19445 ganadas=4039 perdidas=5126 anuladas=0 res.antes.cobro=475 reintentos=0 duplicados=971 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19475 ganadas=4302 perdidas=5514 anuladas=0 res.antes.cobro=517 reintentos=0 duplicados=1031 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19513 ganadas=4576 perdidas=5886 anuladas=0 res.antes.cobro=551 reintentos=0 duplicados=1094 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19547 ganadas=4849 perdidas=6260 anuladas=0 res.antes.cobro=602 reintentos=0 duplicados=1154 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19589 ganadas=5154 perdidas=6599 anuladas=0 res.antes.cobro=632 reintentos=0 duplicados=1239 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19620 ganadas=5445 perdidas=6970 anuladas=0 res.antes.cobro=660 reintentos=0 duplicados=1294 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19661 ganadas=5748 perdidas=7317 anuladas=0 res.antes.cobro=691 reintentos=0 duplicados=1358 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19693 ganadas=6052 perdidas=7672 anuladas=0 res.antes.cobro=719 reintentos=0 duplicados=1419 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19732 ganadas=6340 perdidas=8033 anuladas=0 res.antes.cobro=758 reintentos=0 duplicados=1496 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19760 ganadas=6624 perdidas=8415 anuladas=0 res.antes.cobro=784 reintentos=0 duplicados=1565 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19797 ganadas=6894 perdidas=8805 anuladas=0 res.antes.cobro=824 reintentos=0 duplicados=1620 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19829 ganadas=7191 perdidas=9167 anuladas=0 res.antes.cobro=871 reintentos=0 duplicados=1678 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19866 ganadas=7459 perdidas=9559 anuladas=0 res.antes.cobro=901 reintentos=0 duplicados=1745 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19910 ganadas=7737 perdidas=9931 anuladas=0 res.antes.cobro=941 reintentos=0 duplicados=1819 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19945 ganadas=8023 perdidas=10311 anuladas=0 res.antes.cobro=968 reintentos=0 duplicados=1880 err=0 p99=0ms
+[  0s] intentos=20000 ok=20000 rechazadas=0 cobros=19983 ganadas=8300 perdidas=10694 anuladas=0 res.antes.cobro=998 reintentos=0 duplicados=1945 err=0 p99=0ms
+[ 67s] intentos=20000 ok=20000 rechazadas=0 cobros=20000 ganadas=8505 perdidas=10972 anuladas=0 res.antes.cobro=1024 reintentos=0 duplicados=1994 err=0 p99=59.2ms
+{
+  "startedAt": "2026-12-18T12:37:11.135Z",
+  "elapsedSeconds": 67.4,
+  "playersCreated": 0,
+  "betsAttempted": 20000,
+  "accepted": 20000,
+  "rejected": 0,
+  "debits": 20000,
+  "settledWon": 8505,
+  "settledLost": 10972,
+  "cancels": 0,
+  "settlesBeforeDebit": 1024,
+  "retries": 0,
+  "duplicatesSent": 1994,
+  "conflicts409": 0,
+  "errors": 0,
+  "droppedByBackpressure": 0,
+  "rejectionReasons": {},
+  "byProfile": {},
+  "latencyMs": {
+    "p50": 4.9,
+    "p95": 16.6,
+    "p99": 59.2,
+    "max": 156.6,
+    "samples": 41995
+  },
+  "betsAccepted": 20000,
+  "phaseBSeconds": 60.015
+}
+>> duración total: 68 s
+>> estado final de las apuestas
+  state  | count 
+---------+-------
+ SETTLED | 20000
+(1 row)
+
+ resultados_pendientes 
+-----------------------
+                     0
+(1 row)
+
+                   garantia                   | violations | resultado 
+----------------------------------------------+------------+-----------
+ saldo_negativo_o_reserva_sin_respaldo        |          0 | OK
+ saldo_no_coincide_con_libro                  |          0 | OK
+ movimiento_duplicado_por_apuesta             |          0 | OK
+ rechazada_con_movimientos                    |          0 | OK
+ estado_inconsistente_con_libro               |          0 | OK
+ exposicion_no_coincide_con_apuestas_abiertas |          0 | OK
+ exposicion_supera_tope                       |          0 | OK
+(7 rows)
+
+DO

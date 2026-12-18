@@ -1,0 +1,20 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: load/wallet.k6.js
+        output: -
+     scenarios: (100.00%) 2 scenarios, 2400 max VUs, 1m30s max duration (incl. graceful stop):
+              * bets: 300.00 iterations/s for 1m0s (maxVUs: 300-2000, exec: bet, gracefulStop: 30s)
+              * hot: 15.00 iterations/s for 1m0s (maxVUs: 50-400, exec: hotPlayer, gracefulStop: 30s)
+=== Resultado ===
+solicitudes: 62324  (1039 req/s)
+todas      avg=1.6  p50=1.0  p95=3.8  p99=7.3  max=219.3 ms
+reserve    avg=2.5  p50=1.5  p95=4.9  p99=13.3  max=219.3 ms
+debit      avg=0.9  p50=0.8  p95=1.4  p99=2.6  max=67.2 ms
+settle     avg=1.1  p50=0.9  p95=1.5  p99=5.3  max=121.0 ms
+cancel     avg=1.1  p50=0.9  p95=1.5  p99=6.1  max=37.3 ms
+aceptadas=18500 rechazadas=4005 replays=1397 settle_antes_de_debit=922
+errores_de_servidor=0 decisiones_cambiadas=0
