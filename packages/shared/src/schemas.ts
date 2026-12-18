@@ -85,8 +85,13 @@ export interface ReserveResponse {
 
 export interface TransitionResponse {
   reserveId: string;
+  /**
+   * PENDING_DEBIT: el resultado llegó antes de que el cobro esté confirmado. Se guardó de forma
+   * durable y se aplicará automáticamente cuando llegue el debit.
+   */
   status: BetState | 'PENDING_DEBIT';
-  balance: string;
-  available: string;
+  /** null solo si el resultado llegó antes que la apuesta (no se conoce al jugador todavía). */
+  balance: string | null;
+  available: string | null;
   replayed: boolean;
 }

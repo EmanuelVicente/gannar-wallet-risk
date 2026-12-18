@@ -32,26 +32,38 @@ export function isRetryable(err: unknown): boolean {
   return typeof err === 'object' && err !== null && RETRYABLE.has((err as { code?: string }).code ?? '');
 }
 
+export interface TxOptions {
+  maxAttempts?: number;
+  /** Si se pasa, se completa con `acquireMs` (espera de conexión) y `commitMs`. */
+  timings?: Record<string, number>;
+}
+
 /**
  * Ejecuta `fn` dentro de una transacción. Si Postgres aborta por deadlock o conflicto de
  * serialización, reintenta toda la transacción (es seguro: aún no se respondió nada y
  * ningún efecto se confirmó). Cualquier otro error hace ROLLBACK y se propaga.
  */
-export async function withTx<T>(db: Db, fn: (tx: Tx) => Promise<T>, maxAttempts = 4): Promise<T> {
+export async function withTx<T>(db: Db, fn: (tx: Tx) => Promise<T>, opts: TxOptions = {}): Promise<T> {
+  const maxAttempts = opts.maxAttempts ?? 4;
   let attempt = 0;
   for (;;) {
     attempt += 1;
+    const t0 = performance.now();
     const tx = await db.connect();
+    if (opts.timings) opts.timings.acquireMs = performance.now() - t0;
+    let broken = false;
     try {
       await tx.query('BEGIN');
       const result = await fn(tx);
+      const t1 = performance.now();
       await tx.query('COMMIT');
+      if (opts.timings) opts.timings.commitMs = performance.now() - t1;
       return result;
     } catch (err) {
       try {
         await tx.query('ROLLBACK');
       } catch {
-        // si falla el ROLLBACK, la conexión está rota: se descarta abajo
+        broken = true; // si falla el ROLLBACK, la conexión está rota: se descarta al liberar
       }
       if (isRetryable(err) && attempt < maxAttempts) {
         await new Promise((r) => setTimeout(r, 2 * attempt + Math.random() * 5));
@@ -59,7 +71,7 @@ export async function withTx<T>(db: Db, fn: (tx: Tx) => Promise<T>, maxAttempts 
       }
       throw err;
     } finally {
-      tx.release();
+      tx.release(broken ? true : undefined);
     }
   }
 }
