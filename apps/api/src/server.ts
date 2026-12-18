@@ -1,8 +1,9 @@
 import { buildApp } from './app';
 import { loadConfig } from './config';
 import { createPool } from './db';
+import { consoleLogger } from './logger';
 import { runMigrations } from './migrate';
-import { RulesStore } from './risk/rules-store';
+import { RulesStore } from './modules/risk/rules-store';
 
 async function main() {
   const config = loadConfig();
@@ -13,11 +14,7 @@ async function main() {
     if (applied.length) console.log(JSON.stringify({ level: 'info', msg: 'migraciones aplicadas', applied }));
   }
 
-  const rules = new RulesStore(db, config.databaseUrl, config.exposureShards, config.rulesPollMs, {
-    info: (o, m) => console.log(JSON.stringify({ level: 'info', msg: m, ...o })),
-    warn: (o, m) => console.warn(JSON.stringify({ level: 'warn', msg: m, ...o })),
-    error: (o, m) => console.error(JSON.stringify({ level: 'error', msg: m, ...o })),
-  });
+  const rules = new RulesStore(db, config.databaseUrl, config.exposureShards, config.rulesPollMs, consoleLogger);
   await rules.init();
 
   const { app } = await buildApp({ config, db, rules });

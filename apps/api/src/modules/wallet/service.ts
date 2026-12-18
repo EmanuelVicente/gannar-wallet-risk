@@ -11,9 +11,12 @@ import {
   type SettleRequest,
   type TransitionResponse,
 } from '@gannar/shared';
-import { withTx, type Db, type Tx } from '../db';
-import type { Metrics } from '../metrics';
+import { withTx, type Db, type Tx } from '../../db';
+import { AppError } from '../../errors';
+import type { Logger } from '../../logger';
+import type { Metrics } from '../../metrics';
 import { assess, type PlayerRiskState } from '../risk/engine';
+import { ensurePlayer } from '../players/players';
 import type { RulesStore } from '../risk/rules-store';
 
 /**
@@ -31,16 +34,6 @@ import type { RulesStore } from '../risk/rules-store';
  *
  * Orden global de bloqueos (evita deadlocks): apuesta -> jugador -> exposición (ordenada).
  */
-
-export class WalletError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string,
-  ) {
-    super(message);
-  }
-}
 
 class DuplicateBet extends Error {}
 class ExposureExceeded extends Error {}
@@ -80,12 +73,6 @@ interface BetRow {
 }
 
 type BetWithPlayer = BetRow & { balance: string; reserved: string };
-
-interface Logger {
-  info: (obj: object, msg?: string) => void;
-  warn: (obj: object, msg?: string) => void;
-  error: (obj: object, msg?: string) => void;
-}
 
 export interface WalletOptions {
   exposureShards: number;
@@ -344,15 +331,7 @@ export class WalletService {
     let res = await tx.query<PlayerRow>(sql, [playerId]);
     if (!res.rows[0]) {
       // Jugador desconocido: se crea con saldo simulado (supuesto documentado en el README).
-      await tx.query(
-        `WITH ins AS (
-           INSERT INTO players (id, currency, balance) VALUES ($1, $2, $3::numeric)
-           ON CONFLICT (id) DO NOTHING RETURNING id, balance
-         )
-         INSERT INTO ledger_entries (player_id, type, balance_delta, reserved_delta)
-         SELECT id, 'DEPOSIT', balance, 0 FROM ins`,
-        [playerId, currency, this.opts.defaultPlayerBalance],
-      );
+      await ensurePlayer(tx, playerId, currency, this.opts.defaultPlayerBalance);
       res = await tx.query<PlayerRow>(sql, [playerId]);
     }
     return res.rows[0]!;
@@ -368,7 +347,7 @@ export class WalletService {
 
   private replayReserve(row: BetWithPlayer, req: ReserveRequest): ReserveResponse {
     if (row.player_id !== req.playerId || toCents(row.stake) !== toCents(req.stake)) {
-      throw new WalletError(
+      throw new AppError(
         409,
         'RESERVE_ID_CONFLICT',
         `reserveId ${req.reserveId} ya se usó con otro jugador o monto`,
@@ -392,9 +371,9 @@ export class WalletService {
     const t0 = performance.now();
     const res = await withTx(this.db, async (tx) => {
       const bet = await this.lockBet(tx, reserveId);
-      if (!bet) throw new WalletError(404, 'BET_NOT_FOUND', `No existe la apuesta ${reserveId}`);
-      if (bet.state === 'REJECTED') throw new WalletError(409, 'BET_REJECTED', 'La apuesta fue rechazada: no se puede cobrar');
-      if (bet.state === 'CANCELLED') throw new WalletError(409, 'BET_CANCELLED', 'La apuesta fue cancelada: no se puede cobrar');
+      if (!bet) throw new AppError(404, 'BET_NOT_FOUND', `No existe la apuesta ${reserveId}`);
+      if (bet.state === 'REJECTED') throw new AppError(409, 'BET_REJECTED', 'La apuesta fue rechazada: no se puede cobrar');
+      if (bet.state === 'CANCELLED') throw new AppError(409, 'BET_CANCELLED', 'La apuesta fue cancelada: no se puede cobrar');
       if (bet.state !== 'RESERVED') {
         // DEBITED o SETTLED: el cobro ya se hizo. Reintento idempotente.
         return this.currentState(tx, bet, true);
@@ -453,7 +432,7 @@ export class WalletService {
       if (!bet || bet.state === 'RESERVED') {
         // Llegó antes que el cobro (o antes que la apuesta): se guarda de forma durable.
         if (bet && payout && toCents(payout) > toCents(bet.potential_payout)) {
-          throw new WalletError(422, 'PAYOUT_ABOVE_POTENTIAL', `payout ${payout} supera el pago potencial ${bet.potential_payout}`);
+          throw new AppError(422, 'PAYOUT_ABOVE_POTENTIAL', `payout ${payout} supera el pago potencial ${bet.potential_payout}`);
         }
         const ins = await tx.query(
           `INSERT INTO pending_settlements (reserve_id, result, payout) VALUES ($1, $2, $3::numeric)
@@ -469,7 +448,7 @@ export class WalletService {
           );
           const p = prev.rows[0]!;
           if (p.result !== req.result || (p.payout ? toCents(p.payout) : null) !== (payout ? toCents(payout) : null)) {
-            throw new WalletError(409, 'SETTLE_CONFLICT', 'Ya hay un resultado pendiente distinto para esta apuesta');
+            throw new AppError(409, 'SETTLE_CONFLICT', 'Ya hay un resultado pendiente distinto para esta apuesta');
           }
         }
         if (!bet) return { reserveId: req.reserveId, status: 'PENDING_DEBIT' as const, balance: null, available: null, replayed };
@@ -477,19 +456,19 @@ export class WalletService {
         return { ...cur, status: 'PENDING_DEBIT' as const };
       }
 
-      if (bet.state === 'REJECTED') throw new WalletError(409, 'BET_REJECTED', 'La apuesta fue rechazada: no se puede liquidar');
-      if (bet.state === 'CANCELLED') throw new WalletError(409, 'BET_CANCELLED', 'La apuesta fue cancelada: no se puede liquidar');
+      if (bet.state === 'REJECTED') throw new AppError(409, 'BET_REJECTED', 'La apuesta fue rechazada: no se puede liquidar');
+      if (bet.state === 'CANCELLED') throw new AppError(409, 'BET_CANCELLED', 'La apuesta fue cancelada: no se puede liquidar');
       if (bet.state === 'SETTLED') {
         const same =
           bet.settle_result === req.result &&
           (bet.settle_payout ? toCents(bet.settle_payout) : null) === (payout ? toCents(payout) : null);
-        if (!same) throw new WalletError(409, 'SETTLE_CONFLICT', 'La apuesta ya fue liquidada con otro resultado');
+        if (!same) throw new AppError(409, 'SETTLE_CONFLICT', 'La apuesta ya fue liquidada con otro resultado');
         return this.currentState(tx, bet, true);
       }
 
       // DEBITED: liquidación normal.
       if (payout && toCents(payout) > toCents(bet.potential_payout)) {
-        throw new WalletError(422, 'PAYOUT_ABOVE_POTENTIAL', `payout ${payout} supera el pago potencial ${bet.potential_payout}`);
+        throw new AppError(422, 'PAYOUT_ABOVE_POTENTIAL', `payout ${payout} supera el pago potencial ${bet.potential_payout}`);
       }
       return this.applySettle(tx, bet, req.result, payout);
     });
@@ -541,10 +520,10 @@ export class WalletService {
     const t0 = performance.now();
     const res = await withTx(this.db, async (tx) => {
       const bet = await this.lockBet(tx, reserveId);
-      if (!bet) throw new WalletError(404, 'BET_NOT_FOUND', `No existe la apuesta ${reserveId}`);
+      if (!bet) throw new AppError(404, 'BET_NOT_FOUND', `No existe la apuesta ${reserveId}`);
       if (bet.state === 'CANCELLED' || bet.state === 'REJECTED') return this.currentState(tx, bet, true);
       if (bet.state === 'SETTLED') {
-        throw new WalletError(409, 'BET_SETTLED', 'La apuesta ya fue liquidada: no se puede anular');
+        throw new AppError(409, 'BET_SETTLED', 'La apuesta ya fue liquidada: no se puede anular');
       }
 
       const wasDebited = bet.state === 'DEBITED';

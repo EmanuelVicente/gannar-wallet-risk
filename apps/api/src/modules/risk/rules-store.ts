@@ -1,6 +1,8 @@
 import pg from 'pg';
 import { DEFAULT_RISK_CONFIG, RiskConfigSchema, validateAgainstShards, type RiskConfig } from '@gannar/shared';
-import { withTx, type Db } from '../db';
+import { withTx, type Db } from '../../db';
+import { AppError } from '../../errors';
+import type { Logger } from '../../logger';
 
 const CHANNEL = 'risk_rules_changed';
 
@@ -18,22 +20,16 @@ export interface RuleChange {
   changedAt: string;
 }
 
-export class RuleConflictError extends Error {
+export class RuleConflictError extends AppError {
   constructor(public readonly currentVersion: number) {
-    super(`Las reglas cambiaron (versión actual ${currentVersion}). Recargá y reintentá.`);
+    super(409, 'RULES_VERSION_CONFLICT', `Las reglas cambiaron (versión actual ${currentVersion}). Recargá y reintentá.`, { currentVersion });
   }
 }
 
-export class RuleValidationError extends Error {
+export class RuleValidationError extends AppError {
   constructor(public readonly issues: string[]) {
-    super(issues.join('; '));
+    super(422, 'INVALID_RULES', issues.join('; '), { issues });
   }
-}
-
-interface Logger {
-  info: (obj: object, msg?: string) => void;
-  warn: (obj: object, msg?: string) => void;
-  error: (obj: object, msg?: string) => void;
 }
 
 /**

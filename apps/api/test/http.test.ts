@@ -85,6 +85,38 @@ describe('API del proveedor', () => {
   });
 });
 
+describe('jugadores', () => {
+  it('GET es solo lectura: 404 si no existe y no lo crea', async () => {
+    const res = await app.inject({ method: 'GET', url: '/players/P-NUEVO' });
+    expect(res.statusCode).toBe(404);
+    expect(res.json().error).toBe('PLAYER_NOT_FOUND');
+    const n = await ctx.db.query('SELECT count(*)::int AS n FROM players');
+    expect(n.rows[0].n).toBe(0);
+  });
+
+  it('PUT crea al jugador con saldo simulado y es idempotente (un solo depósito)', async () => {
+    const first = await app.inject({ method: 'PUT', url: '/players/P-NUEVO' });
+    expect(first.statusCode).toBe(200);
+    expect(first.json()).toMatchObject({ id: 'P-NUEVO', currency: 'USD', balance: '1000.00', available: '1000.00', riskLevel: 'LOW' });
+    const again = await app.inject({ method: 'PUT', url: '/players/P-NUEVO' });
+    expect(again.json()).toMatchObject({ balance: '1000.00' });
+    const deposits = await ctx.db.query("SELECT count(*)::int AS n FROM ledger_entries WHERE type = 'DEPOSIT'");
+    expect(deposits.rows[0].n).toBe(1);
+    expect((await app.inject({ method: 'GET', url: '/players/P-NUEVO' })).json()).toMatchObject({ balance: '1000.00' });
+  });
+
+  it('un jugador desconocido que apuesta se crea con su depósito inicial', async () => {
+    await post('/wallet/reserve', example());
+    const deposits = await ctx.db.query("SELECT count(*)::int AS n FROM ledger_entries WHERE type = 'DEPOSIT'");
+    expect(deposits.rows[0].n).toBe(1);
+    expect((await app.inject({ method: 'GET', url: '/players/P-1001' })).statusCode).toBe(200);
+  });
+
+  it('la moneda inválida devuelve 400', async () => {
+    expect((await app.inject({ method: 'PUT', url: '/players/P-X?currency=usd' })).statusCode).toBe(400);
+  });
+});
+
 describe('back office', () => {
   it('explica una decisión concreta, el nivel de riesgo y el historial', async () => {
     const ok = example();

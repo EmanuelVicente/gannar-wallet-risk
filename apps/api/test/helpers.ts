@@ -5,8 +5,8 @@ import type { ReserveRequest } from '@gannar/shared';
 import { createPool, type Db } from '../src/db';
 import { Metrics } from '../src/metrics';
 import { runMigrations } from '../src/migrate';
-import { RulesStore } from '../src/risk/rules-store';
-import { WalletService } from '../src/wallet/service';
+import { RulesStore } from '../src/modules/risk/rules-store';
+import { WalletService } from '../src/modules/wallet/service';
 
 export const SHARDS = 8;
 const silent = { info: () => undefined, warn: () => undefined, error: () => undefined };

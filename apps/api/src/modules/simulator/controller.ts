@@ -1,16 +1,12 @@
 import { Simulation, type SimStats } from '@gannar/simulator';
-import type { Db } from './db';
-import { WalletError } from './wallet/service';
+import type { Db } from '../../db';
+import { AppError } from '../../errors';
+import type { Logger } from '../../logger';
 
 export interface SimParams {
   players: number;
   ratePerSecond: number;
   durationSeconds: number;
-}
-
-interface Logger {
-  info: (obj: object, msg?: string) => void;
-  error: (obj: object, msg?: string) => void;
 }
 
 const ACTIVE = `ended_at IS NULL AND heartbeat_at > now() - interval '15 seconds'`;
@@ -53,7 +49,7 @@ export class SimController {
        RETURNING id`,
       [JSON.stringify(params)],
     );
-    if (!ins.rows[0]) throw new WalletError(409, 'SIMULATOR_BUSY', 'Ya hay una simulación en curso');
+    if (!ins.rows[0]) throw new AppError(409, 'SIMULATOR_BUSY', 'Ya hay una simulación en curso');
     const id = Number(ins.rows[0].id);
     void this.execute(id, params);
     return { id };

@@ -6,7 +6,7 @@ import {
   levelFromScore,
   rollVelocity,
   type PlayerRiskState,
-} from '../src/risk/engine';
+} from '../src/modules/risk/engine';
 
 const NOW = Date.UTC(2026, 11, 18, 12, 0, 30); // 30 s dentro de una ventana de 60 s
 const WINDOW = Math.floor(NOW / 60_000);

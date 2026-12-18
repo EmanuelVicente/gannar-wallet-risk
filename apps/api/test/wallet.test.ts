@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { WalletError } from '../src/wallet/service';
+import { AppError } from '../src/errors';
 import { assertConsistent, ledgerCount, player, reserveReq, reset, setup, uid, type Ctx } from './helpers';
 
 let ctx: Ctx;
@@ -153,7 +153,7 @@ describe('reintentos no duplican movimientos de dinero', () => {
     await ctx.wallet.reserve(req);
     await expect(
       ctx.wallet.reserve({ ...req, stake: '30.00', potentialPayout: '60.00' }),
-    ).rejects.toBeInstanceOf(WalletError);
+    ).rejects.toBeInstanceOf(AppError);
   });
 
   it('cancel repetido en paralelo -> una sola devolución', async () => {
