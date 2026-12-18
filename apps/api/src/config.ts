@@ -26,9 +26,20 @@ export interface AppConfig {
   simTargetUrl: string;
 }
 
+/**
+ * En AWS el host, usuario y clave llegan por separado (la clave desde Secrets Manager), así que no
+ * existe una URL ya armada. Se codifican los caracteres especiales de la clave.
+ */
+function urlFromParts(env: NodeJS.ProcessEnv): string | undefined {
+  const { DB_HOST, DB_USER, DB_PASSWORD, DB_NAME } = env;
+  if (!DB_HOST || !DB_USER || !DB_PASSWORD || !DB_NAME) return undefined;
+  const port = env.DB_PORT ?? '5432';
+  return `postgres://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@${DB_HOST}:${port}/${DB_NAME}`;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const databaseUrl = env.DATABASE_URL;
-  if (!databaseUrl) throw new Error('Falta DATABASE_URL');
+  const databaseUrl = env.DATABASE_URL ?? urlFromParts(env);
+  if (!databaseUrl) throw new Error('Falta DATABASE_URL (o DB_HOST, DB_USER, DB_PASSWORD y DB_NAME)');
   return {
     databaseUrl,
     port: int('PORT', 4000),

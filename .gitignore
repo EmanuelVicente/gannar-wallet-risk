@@ -9,3 +9,5 @@ cdk.out/
 coverage/
 load/results/*.tmp
 load/results/*.pid
+*.tsbuildinfo
+next-env.d.ts

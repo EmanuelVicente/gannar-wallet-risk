@@ -1,0 +1,22 @@
+{
+  "name": "@gannar/infra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Infraestructura AWS (CDK): VPC, ALB, ECS Fargate, RDS Multi-AZ, CloudWatch",
+  "scripts": {
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy",
+    "destroy": "cdk destroy"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "aws-cdk": "^2.1000.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3"
+  }
+}

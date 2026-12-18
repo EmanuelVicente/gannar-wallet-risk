@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/.next
+**/cdk.out*
+.git
+infra
+load
+docs
+*.md
+.env
