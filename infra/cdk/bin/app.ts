@@ -8,7 +8,7 @@ new GannarStack(app, 'GannarWallet', {
   // Si no hay credenciales al sintetizar, la pila queda "agnóstica" de cuenta y región.
   env: {
     account: process.env.CDK_DEFAULT_ACCOUNT,
-    region: process.env.CDK_DEFAULT_REGION ?? 'us-east-1',
+    region: process.env.CDK_DEFAULT_REGION ?? 'us-east-2',
   },
   // Con dominio propio: ALB con HTTPS (ACM) y registro en Route 53.
   // Sin dominio: CloudFront entrega HTTPS en *.cloudfront.net y el ALB solo acepta su tráfico.
