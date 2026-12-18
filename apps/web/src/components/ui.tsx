@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { LEVEL_LABEL, type Level } from '@/lib/format';
+import { LEVEL_LABEL, REASON_TEXT, type Level } from '@/lib/format';
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
@@ -110,6 +110,89 @@ export function SignalChips({ signals }: { signals: { code: string; message: str
           <b className="text-prize-500">+{s.points}</b>
         </span>
       ))}
+    </div>
+  );
+}
+
+/** Lista detallada de señales de riesgo (con los puntos que suma cada una). */
+export function SignalList({ signals, showScope = false }: { signals: { code: string; message: string; points: number; scope?: string }[]; showScope?: boolean }) {
+  return (
+    <ul className="space-y-2">
+      {signals.map((s) => (
+        <li key={s.code} className="flex items-start justify-between gap-3 rounded-[6px] bg-foundation-800 px-3 py-2">
+          <div>
+            <div className="text-xs font-semibold text-ink-100">
+              {s.code}
+              {showScope && <span className="font-normal text-ink-400"> ({s.scope === 'bet' ? 'de la apuesta' : 'del jugador'})</span>}
+            </div>
+            <div className="text-xs text-ink-300">{s.message}</div>
+          </div>
+          <b className="text-prize-500">+{s.points}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Motivos por los que se rechazó una apuesta. */
+export function ReasonList({ reasons, className = 'space-y-2' }: { reasons: { code: string; message: string }[]; className?: string }) {
+  return (
+    <ul className={className}>
+      {reasons.map((r) => (
+        <li key={r.code} className="rounded-[6px] border border-danger-500/30 bg-danger-500/10 px-3 py-2">
+          <div className="text-xs font-semibold text-danger-300">{REASON_TEXT[r.code] ?? r.code}</div>
+          <div className="text-xs text-ink-200">{r.message}</div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Barra horizontal de progreso (porcentaje 0-100). */
+export function ProgressBar({ pct, barClass, height = 'h-2' }: { pct: number; barClass: string; height?: string }) {
+  return (
+    <div className={`${height} rounded-full bg-foundation-800`}>
+      <div className={`${height} rounded-full ${barClass}`} style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+/** Panel lateral deslizable (drawer) que se cierra al hacer clic afuera. */
+export function Drawer({ eyebrow, title, onClose, children }: { eyebrow: string; title: ReactNode; onClose: () => void; children: ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-40 flex justify-end bg-black/60" onClick={onClose}>
+      <aside className="scroll-thin h-full w-full max-w-[640px] overflow-y-auto border-l border-line bg-foundation-750 p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-start justify-between">
+          <div>
+            <div className="text-xs uppercase tracking-wide text-ink-400">{eyebrow}</div>
+            <h2 className="text-xl font-semibold">{title}</h2>
+          </div>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            Cerrar ✕
+          </Button>
+        </div>
+        {children}
+      </aside>
+    </div>
+  );
+}
+
+/** Ventana modal centrada que se cierra al hacer clic afuera. */
+export function Modal({ eyebrow, title, onClose, children }: { eyebrow: string; title: ReactNode; onClose: () => void; children: ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+      <div className="scroll-thin max-h-[90vh] w-full max-w-[820px] overflow-y-auto rounded-gn border border-line bg-foundation-750 p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-start justify-between">
+          <div>
+            <div className="text-xs uppercase tracking-wide text-ink-400">{eyebrow}</div>
+            <h2 className="text-lg font-semibold">{title}</h2>
+          </div>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            Cerrar ✕
+          </Button>
+        </div>
+        {children}
+      </div>
     </div>
   );
 }
