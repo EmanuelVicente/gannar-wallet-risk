@@ -21,7 +21,8 @@ function RuleChangeItem({ h }: { h: RuleChange }) {
         <ul className="mt-2 space-y-0.5 text-[11px] text-ink-300">
           {diffs.slice(0, 8).map((k) => (
             <li key={k}>
-              <code className="text-brand-300">{k}</code>: {String(a[k])} → <b className="text-ink-100">{String(b[k])}</b>
+              <code className="text-brand-300">{k}</code>: {String(a[k])} →{' '}
+              <b className="text-ink-100">{String(b[k])}</b>
             </li>
           ))}
           {diffs.length > 8 && <li>… y {diffs.length - 8} más</li>}

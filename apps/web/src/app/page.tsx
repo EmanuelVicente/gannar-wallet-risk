@@ -18,13 +18,30 @@ export default function PlayerPage() {
     <>
       <Header
         active="player"
-        right={<PlayerControls draftId={b.draftId} onDraftChange={b.setDraftId} onSwitch={b.switchPlayer} player={b.player} />}
+        right={
+          <PlayerControls
+            draftId={b.draftId}
+            onDraftChange={b.setDraftId}
+            onSwitch={b.switchPlayer}
+            player={b.player}
+          />
+        }
       />
       <main className="mx-auto grid max-w-[1400px] gap-5 px-5 py-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-4">
-          <MatchSelector matches={b.matches} active={b.active} onSelect={b.setActive} onRefresh={() => void b.loadMatches()} />
+          <MatchSelector
+            matches={b.matches}
+            active={b.active}
+            onSelect={b.setActive}
+            onRefresh={() => void b.loadMatches()}
+          />
           {match ? <MatchCard match={match} slip={b.slip} onToggle={b.toggle} /> : <Empty>Cargando partidos…</Empty>}
-          <MyBets bets={b.bets} busy={b.busy} onSettle={(bet, r) => void b.settle(bet, r)} onCancel={(bet) => void b.cancel(bet)} />
+          <MyBets
+            bets={b.bets}
+            busy={b.busy}
+            onSettle={(bet, r) => void b.settle(bet, r)}
+            onCancel={(bet) => void b.cancel(bet)}
+          />
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-[88px] lg:self-start">
