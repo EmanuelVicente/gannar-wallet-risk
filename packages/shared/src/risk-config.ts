@@ -89,7 +89,7 @@ export const DEFAULT_RISK_CONFIG: RiskConfig = {
   exposureLimitPerMarket: 100_000,
   behavior: {
     velocityWarn: { threshold: 10, points: 2 },
-    velocityHigh: { threshold: 25, points: 4 },
+    velocityHigh: { threshold: 25, points: 6 },
     minSettledForHistory: 15,
     winRateWarn: { threshold: 0.65, points: 2 },
     winRateHigh: { threshold: 0.8, points: 4 },

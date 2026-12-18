@@ -17,6 +17,7 @@ import type { Db } from './db';
 import { FIXTURE_IDS, generateMatch } from './events';
 import { Metrics } from './metrics';
 import { RuleConflictError, RuleValidationError, type RulesStore } from './risk/rules-store';
+import { SimController } from './sim-control';
 import { WalletError, WalletService } from './wallet/service';
 
 export interface AppDeps {
@@ -59,6 +60,7 @@ export async function buildApp({ config, db, rules }: AppDeps): Promise<{ app: F
     app.log,
   );
   const bo = new BackOffice(db, config.exposureShards);
+  const sim = new SimController(db, config.simTargetUrl, app.log);
 
   await app.register(cors, { origin: true });
 
@@ -200,6 +202,21 @@ export async function buildApp({ config, db, rules }: AppDeps): Promise<{ app: F
     );
     return { id: body.id, ...(await bo.upsertPlayer(body.id, body.currency, body.balance)) };
   });
+
+  // Simulador de actividad (para probar el servicio sin hacer clic manualmente).
+  app.get('/bo/simulator', async () => sim.status());
+  app.post('/bo/simulator/start', async (req) => {
+    const body = parse(
+      z.object({
+        players: z.number().int().min(5).max(500).default(60),
+        ratePerSecond: z.number().min(1).max(150).default(25),
+        durationSeconds: z.number().int().min(5).max(900).default(90),
+      }),
+      req.body ?? {},
+    );
+    return sim.start(body);
+  });
+  app.post('/bo/simulator/stop', async () => sim.stop());
 
   app.get('/bo/rules', async () => rules.get());
   app.get('/bo/rules/history', async (req) => rules.history(parse(Page, req.query).limit));

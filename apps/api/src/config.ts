@@ -22,6 +22,8 @@ export interface AppConfig {
   logLevel: string;
   /** Cada cuánto se verifica la versión de reglas (respaldo por si se pierde una notificación). */
   rulesPollMs: number;
+  /** URL contra la que el simulador (lanzado desde el back office) envía su tráfico. */
+  simTargetUrl: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -38,5 +40,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     migrationsDir: env.MIGRATIONS_DIR ?? path.resolve(process.cwd(), '../../db/migrations'),
     logLevel: env.LOG_LEVEL ?? 'info',
     rulesPollMs: int('RULES_POLL_MS', 5000),
+    simTargetUrl: env.SIM_TARGET_URL ?? `http://127.0.0.1:${int('PORT', 4000)}`,
   };
 }

@@ -79,9 +79,9 @@ describe('decisión', () => {
   it('un jugador veloz sube de nivel y se le aplican límites más estrictos', () => {
     const fast = player({ velocity: { window: WINDOW, cur: 30, prev: 0 } });
     const a = assess(cfg, fast, bet({ stakeCents: 30_000, payoutCents: 60_000 }), NOW);
-    expect(a.playerLevel).toBe('MEDIUM');
+    expect(a.playerLevel).toBe('HIGH');
     expect(a.playerSignals.map((s) => s.code)).toEqual(['VELOCITY_HIGH']);
-    expect(a.reasons.map((r) => r.code)).toContain('STAKE_ABOVE_LIMIT'); // 300 > 200 (MEDIUM)
+    expect(a.reasons.map((r) => r.code)).toContain('STAKE_ABOVE_LIMIT'); // 300 > 50 (HIGH)
   });
 
   it('historial: tasa de aciertos y rentabilidad anómalas escalan a HIGH', () => {
@@ -138,7 +138,7 @@ describe('decisión', () => {
 
   it('un jugador con puntaje >= blocked queda bloqueado', () => {
     const p = player({
-      velocity: { window: WINDOW, cur: 40, prev: 0 }, // +4
+      velocity: { window: WINDOW, cur: 40, prev: 0 }, // +6
       settledCount: 40,
       wonCount: 38, // +4
       settledStakeSumCents: 100_000,
