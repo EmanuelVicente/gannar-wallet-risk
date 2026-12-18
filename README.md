@@ -6,7 +6,7 @@ Servicio que decide en tiempo real si acepta una apuesta y mantiene consistentes
 |---|---|
 | **Stack** | Node.js 22 + TypeScript, Fastify 5, PostgreSQL 16, Next.js 16 (React 19, Tailwind 4), k6, AWS CDK |
 | **URL pública (front + back office)** | _Pendiente de desplegar: ver [Despliegue en AWS](#despliegue-en-aws)._ Cuando exista: `https://…` y back office en `/backoffice` |
-| **Repositorio** | _Pendiente de publicar._ El historial de commits está en este repo |
+| **Repositorio** | https://github.com/EmanuelVicente/gannar-wallet-risk (público, con historial de commits por fase) |
 | **Diagramas** | [docs/diagramas.md](docs/diagramas.md): (1) componentes, camino de una apuesta y fallos; (2) arquitectura de producción en AWS |
 | **Pruebas de carga y resultados** | [load/README.md](load/README.md) |
 | **Uso de IA** | [AI.md](AI.md) |
