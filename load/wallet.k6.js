@@ -25,6 +25,8 @@ const HOT_PLAYERS = Number(__ENV.HOT_PLAYERS || 20);
 // RETRIES>0 imita al proveedor: si no hay respuesta válida, reenvía el MISMO cuerpo. Es seguro
 // únicamente porque la billetera es idempotente por reserveId.
 const RETRIES = Number(__ENV.RETRIES || 0);
+// Detrás del ALB de AWS, /events/all pertenece al front: la API se alcanza con API_PREFIX=/api.
+const API_PREFIX = __ENV.API_PREFIX || '';
 
 export const options = {
   discardResponseBodies: false,
@@ -74,7 +76,7 @@ const retriedRequests = new Counter('retried_requests');
 
 export function setup() {
   const base = BASES[0];
-  const res = http.get(`${base}/events/all`);
+  const res = http.get(`${base}${API_PREFIX}/events/all`);
   if (res.status !== 200) throw new Error(`No se pudieron leer los eventos (${res.status})`);
   const outcomes = [];
   for (const ev of res.json()) {

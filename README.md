@@ -5,7 +5,7 @@ Servicio que decide en tiempo real si acepta una apuesta y mantiene consistentes
 | | |
 |---|---|
 | **Stack** | Node.js 22 + TypeScript, Fastify 5, PostgreSQL 16, Next.js 16 (React 19, Tailwind 4), k6, AWS CDK |
-| **URL pública (front + back office)** | _Pendiente de desplegar: ver [Despliegue en AWS](#despliegue-en-aws)._ Cuando exista: `https://…` y back office en `/backoffice` |
+| **URL pública (front + back office)** | **https://d2l6g832c5o272.cloudfront.net** · back office: https://d2l6g832c5o272.cloudfront.net/backoffice (AWS, región `us-east-2`; ver [Despliegue en AWS](#despliegue-en-aws)) |
 | **Repositorio** | https://github.com/EmanuelVicente/gannar-wallet-risk (público, con historial de commits por fase) |
 | **Diagramas** | [docs/diagramas.md](docs/diagramas.md): (1) componentes, camino de una apuesta y fallos; (2) arquitectura de producción en AWS |
 | **Pruebas de carga y resultados** | [load/README.md](load/README.md) |
@@ -33,7 +33,19 @@ Servicio que decide en tiempo real si acepta una apuesta y mantiene consistentes
 
 ## Cómo correrlo
 
-Requisitos: Node ≥ 20, PostgreSQL 16 (local o en Docker), y opcionalmente `k6` para la carga.
+Requisitos: Node ≥ 20.9 (Next.js 16), PostgreSQL 16 con sus herramientas de línea de comandos (`createdb`, `psql`) o Docker, y opcionalmente `k6` para la carga. Los puertos 3000 (web) y 4000 (API) deben estar libres.
+
+**Probarlo en 2 minutos:** con la API y la web levantadas (Opción A o B), abrí http://localhost:3000, elegí una cuota, apostá y mirá la respuesta de la billetera; después abrí http://localhost:3000/backoffice, andá a *Resumen* y lanzá el simulador para ver jugadores, decisiones y exposición en vivo. Sin front, el ejemplo del enunciado funciona directo contra la API:
+
+```bash
+curl -s -X POST localhost:4000/wallet/reserve -H 'content-type: application/json' -d '{
+  "reserveId":"W-1","playerId":"P-1001","currency":"USD","stake":"20.00","potentialPayout":"184.00",
+  "selections":[{"eventId":"E-55","market":"Ganador del partido","odds":"2.30","isLive":false},
+                {"eventId":"E-71","market":"Más de 2.5 goles","odds":"4.00","isLive":true}]}'
+# -> {"decision":"ACCEPTED","riskLevel":"LOW","balance":"1000.00","available":"980.00",...}
+curl -s -X POST localhost:4000/wallet/debit -H 'content-type: application/json' -d '{"reserveId":"W-1"}'
+curl -s -X POST localhost:4000/wallet/settle -H 'content-type: application/json' -d '{"reserveId":"W-1","result":"WON","payout":"184.00"}'
+```
 
 ### Opción A: todo con Docker
 
@@ -44,12 +56,12 @@ docker compose up --build --scale api=2   # 2 réplicas de la API detrás de ngi
 
 Front: http://localhost:3000 · Back office: http://localhost:3000/backoffice · API: http://localhost:4000
 
-> Los Dockerfiles y el compose están escritos, y solo se comprobó por separado el paso `npm ci` por workspace. **Las imágenes no se llegaron a construir** porque el daemon de Docker no estaba en marcha en la máquina de desarrollo, así que `docker compose up` es la parte menos probada del repo. Todo lo demás se ejecutó localmente contra Postgres 16.
+> Los Dockerfiles se construyeron y se ejecutan en AWS (`cdk deploy` los compila y los publica en ECR). El archivo `docker-compose.yml` en sí **no se ejecutó de punta a punta** en la máquina de desarrollo; si falla algo, la Opción B es la que se usó para desarrollar y medir, contra Postgres 16.
 
 ### Opción B: Node local (la que se usó para desarrollar y medir)
 
 ```bash
-createdb gannar && createdb gannar_test
+createdb gannar && createdb gannar_test    # si tu Postgres pide usuario/clave: postgres://usuario:clave@localhost:5432/gannar
 npm install
 
 export DATABASE_URL=postgres://localhost:5432/gannar
@@ -60,6 +72,8 @@ PORT=4000 npm run dev:api
 # terminal 2: front + back office en :3000 (reenvía /api/* a la API)
 API_URL=http://localhost:4000 npm run dev:web
 ```
+
+La app **no lee archivos `.env`**: las variables se exportan en la shell (como `DATABASE_URL` arriba). [`.env.example`](.env.example) solo lista las disponibles y sus valores por defecto. Si no tenés Postgres instalado, podés levantar solo la base con `docker compose up -d db` y usar `DATABASE_URL=postgres://gannar:gannar@localhost:5432/gannar` (para las pruebas, crear también `gannar_test`: `docker compose exec db createdb -U gannar gannar_test`, y exportar `TEST_DATABASE_URL=postgres://gannar:gannar@localhost:5432/gannar_test`). Este atajo con Docker no se ejecutó.
 
 El simulador también se lanza desde el back office (pestaña Resumen) o por consola:
 
@@ -72,7 +86,7 @@ npm run simulate -- --url http://localhost:4000 --burst 20000 --burst-seconds 60
 
 ```bash
 npm run typecheck && npm run lint
-npm test                      # 55 pruebas de integración contra Postgres real (TEST_DATABASE_URL)
+npm test                      # 59 pruebas de integración contra Postgres real (TEST_DATABASE_URL)
 ./load/run-load.sh            # carga con k6 + verificación de consistencia (ver load/README.md)
 ```
 
@@ -247,7 +261,9 @@ Ejemplo de línea de log:
 
 Infraestructura como código en [`infra/cdk`](infra/cdk) (AWS CDK, TypeScript). Diagrama en [docs/diagramas.md](docs/diagramas.md#diagrama-2-arquitectura-de-producción-en-aws).
 
-**Estado honesto:** el código de infraestructura compila y `cdk synth` genera la plantilla de CloudFormation en sus dos modos (con y sin dominio propio), pero **no se pudo desplegar desde el entorno de desarrollo porque no hay credenciales de AWS** (ni AWS CLI) disponibles. La URL pública de arriba queda pendiente de ese paso.
+**Estado:** desplegado y funcionando en una cuenta real, en **`us-east-2` (Ohio)**, modo sin dominio propio (HTTPS vía CloudFront): https://d2l6g832c5o272.cloudfront.net. Se eligió `us-east-2` porque la política de la organización de AWS de la cuenta restringe `us-east-1` y `us-west-2` a servicios globales; la región se puede cambiar con `GANNAR_REGION`. El modo con dominio propio (ACM + Route 53) solo se sintetizó, **no se desplegó**.
+
+Verificado en el despliegue real: reserva aceptada, reintento idéntico devuelve la misma respuesta sin cobrar dos veces, rechazo con saldo intacto, resultado de la apuesta, y acceso directo al ALB sin el encabezado secreto responde 403. Resultados de carga en AWS en [load/README.md](load/README.md#resultados-en-aws).
 
 Qué crea:
 
@@ -269,7 +285,9 @@ npx cdk destroy
 
 Requiere Docker en la máquina que despliega (CDK construye y publica las imágenes en ECR) y credenciales con permisos de CloudFormation/ECS/RDS/EC2/IAM.
 
-### Costo mensual estimado (us-east-1, bajo demanda, precios públicos aproximados)
+Por defecto la base se **elimina** con la pila (`cdk destroy` no deja nada facturando). Para conservar una copia final: `npx cdk destroy` tras desplegar con `-c snapshotOnDelete=true`. La pila de prueba cuesta ≈ 8 USD/día encendida: **destruirla al terminar de evaluar**.
+
+### Costo mensual estimado (precios de us-east-1; us-east-2 es equivalente, bajo demanda, precios públicos aproximados)
 
 Estimación de orden de magnitud: **verificarla con el AWS Pricing Calculator** antes de comprometerse.
 
@@ -291,24 +309,26 @@ Cómo bajar el costo si hiciera falta: RDS Single-AZ (−53 USD, pero sin conmut
 
 ## Qué falta o es limitado
 
-- **No está desplegado en AWS** (sin credenciales en el entorno de desarrollo). El CDK sintetiza, pero no se probó contra una cuenta real: es esperable ajustar detalles en el primer `cdk deploy`.
-- **Docker/Compose sin ejecutar** (daemon no disponible al desarrollar).
-- **Las pruebas de carga corren en una sola máquina**, con k6, Postgres y las dos instancias compartiendo CPU y sin latencia de red. Sirven para comparar y detectar cuellos de botella; en AWS habrá que repetirlas contra el ALB (`k6 run -e BASE_URLS=https://… load/wallet.k6.js`).
+- **El primer `cdk deploy` necesitó ajustes** que no se veían en `cdk synth` (descripciones de *security groups*, `HOSTNAME` de Next.js en Fargate, región permitida por la organización); ya están corregidos en el repo.
+- **`docker-compose.yml` no se ejecutó de punta a punta**; las imágenes sí se construyen y corren en AWS.
+- **Las pruebas locales corren en una sola máquina** (k6, Postgres y las instancias comparten CPU, sin red). Las de AWS se lanzaron desde un portátil en Argentina hacia Ohio, por lo que **~180 ms de cada medición del cliente son red**; por eso se contrastan con el tiempo medido por el ALB (ver [load/README.md](load/README.md#resultados-en-aws)). No se ejercitaron cargas de 1 000 req/s en AWS: se probaron ~350 req/s.
 - **Sin autenticación** ni autorización: cualquiera con la URL puede usar el back office y la API del proveedor. Para producción: SSO/OIDC en el back office, firma HMAC o mTLS para el proveedor, y reglas WAF con límites por IP. Está fuera del alcance del enunciado.
 - **TLS a RDS sin verificar el certificado** (`PGSSLMODE=no-verify`): cifrado, pero sin validar el servidor. Endurecimiento: incluir el bundle de CA de RDS y `verify-full`.
 - **Cuotas y eventos ficticios**; la liquidación de la UI ("Simular: ganó/perdió") es una simulación del proveedor.
 - **Un solo escritor de Postgres**: escala verticalmente. A partir de decenas de miles de req/s habría que particionar jugadores por *shard* de base.
-- **Failover de RDS Multi-AZ** no se ejercitó (no hay AWS); lo cubre la idempotencia + `503/Retry-After`, pero no se midió el tiempo real.
+- **Failover de RDS Multi-AZ** no se ejercitó; lo cubre la idempotencia + `503/Retry-After`, pero no se midió el tiempo real.
 
 ---
 
 ## Estructura del repositorio
 
 ```
-apps/api        API Fastify: wallet/, risk/, backoffice.ts, simulador controlado desde el BO, tests de integración
+apps/api        API Fastify, un módulo por dominio en src/modules/ (wallet, risk, players, backoffice,
+                simulator, events, health; cada uno con su routes.ts), transversales en src/ y src/http/,
+                tests de integración en test/
 apps/web        Next.js: front del jugador (/) y back office (/backoffice), estilo GANNAR
 apps/simulator  Simulador (librería + CLI): perfiles, reintentos, duplicados, ráfagas de resultados
-packages/shared Esquemas zod, utilidades de dinero y configuración de riesgo (compartidos front/back)
+packages/shared Esquemas zod, utilidades de dinero, configuración de riesgo y DTOs de respuesta (compartidos API/web)
 db/migrations   Esquema SQL (CHECKs, índices únicos)
 load/           k6, balanceador de prueba, verify.sql, resultados medidos
 infra/          CDK de AWS, nginx local

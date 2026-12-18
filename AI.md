@@ -48,7 +48,7 @@ Lo que hizo útil al plan, y que se aplicó fase por fase: **definir el dinero a
 - **Mediciones con k6** de p50/p95/p99 por operación, con umbrales que hacen fallar la corrida si el p99 supera 300 ms o hay un error.
 - **Revisión visual con capturas** del front y del back office: apuesta, rechazo, simulador, filtros, edición de reglas con diff e historial, y el modal que explica una decisión.
 - **Lectura del código generado**, en particular las sentencias SQL con CTE y el orden de bloqueo (apuesta → jugador → exposición), que es donde un error silencioso sería más costoso.
-- **Lo que no se pudo verificar**, dicho explícitamente: el despliegue real en AWS (no hay credenciales en el entorno) y `docker compose up` (el daemon de Docker no estaba disponible). El CDK se valida con `tsc` y `cdk synth`, que comprueba estructura pero no permisos ni cuotas de cuenta.
+- **Lo que no se pudo verificar**, dicho explícitamente: `docker compose up` de punta a punta, el *failover* de RDS Multi-AZ, y una carga de 1 000 req/s en AWS (se midieron ~350 req/s desde un portátil). Lo que sí se verificó en la cuenta real: el despliegue, el flujo de la billetera con idempotencia y rechazo con saldo intacto, y la latencia medida por el ALB. El primer despliegue falló por detalles que `cdk synth` no detecta (descripciones de *security groups*, `HOSTNAME` de Next.js, región restringida por la organización); se corrigieron.
 
 ## Riesgos que se asumieron al usar IA, y cómo se mitigaron
 

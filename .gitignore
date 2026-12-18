@@ -11,3 +11,7 @@ load/results/*.tmp
 load/results/*.pid
 *.tsbuildinfo
 next-env.d.ts
+
+# Next.js lo genera al arrancar `next dev`
+apps/web/AGENTS.md
+infra/cdk/cdk-outputs.json

@@ -1,0 +1,605 @@
+{
+  "metrics": {
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 1.2791699999999997,
+        "max": 12.79,
+        "avg": 0.15371035854058868,
+        "min": 0.018,
+        "med": 0.085,
+        "p(90)": 0.259,
+        "p(95)": 0.389
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 31684
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "rate": 81893.65822282626,
+        "count": 7467377
+      }
+    },
+    "iterations": {
+      "contains": "default",
+      "values": {
+        "count": 9451,
+        "rate": 103.64776866949813
+      },
+      "type": "counter"
+    },
+    "http_req_blocked": {
+      "contains": "time",
+      "values": {
+        "p(95)": 0.001,
+        "p(99)": 26.951649999999987,
+        "max": 172.953,
+        "avg": 0.3982351975761421,
+        "min": 0,
+        "med": 0,
+        "p(90)": 0.001
+      },
+      "type": "trend"
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 31683,
+        "fails": 0
+      }
+    },
+    "bets_accepted": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 9500,
+        "rate": 104.18514467889453
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 549.794417,
+        "p(90)": 710.046209,
+        "p(95)": 737.5613749999999,
+        "p(99)": 2021.4026044999998,
+        "max": 2971.249834,
+        "avg": 577.0695281305676,
+        "min": 195.183292
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 182.458,
+        "p(90)": 201.55939999999998,
+        "p(95)": 218.67365,
+        "p(99)": 319.14994999999993,
+        "max": 586.085,
+        "avg": 188.41740458906702,
+        "min": 165.76
+      }
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 18488028,
+        "rate": 202755.56547446875
+      }
+    },
+    "http_req_duration{op:cancel}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 184.78451601423512,
+        "min": 170.041,
+        "med": 181.366,
+        "p(90)": 190.518,
+        "p(95)": 200.751,
+        "p(99)": 286.8508,
+        "max": 452.053
+      },
+      "thresholds": {
+        "p(99)<300": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{op:settle}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 211.97729999999996,
+        "p(99)": 307.30533999999994,
+        "max": 550.255,
+        "avg": 186.46819329645334,
+        "min": 169.255,
+        "med": 181.554,
+        "p(90)": 195.1112
+      },
+      "thresholds": {
+        "p(99)<300": {
+          "ok": false
+        }
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 10.911079999999993,
+        "max": 80.757,
+        "avg": 0.170662384799899,
+        "min": 0
+      }
+    },
+    "bets_rejected": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 19.246834622258937,
+        "count": 1755
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 319.14994999999993,
+        "max": 586.085,
+        "avg": 188.41740458906702,
+        "min": 165.76,
+        "med": 182.458,
+        "p(90)": 201.55939999999998,
+        "p(95)": 218.67365
+      },
+      "thresholds": {
+        "p(99)<300": {
+          "ok": false
+        }
+      }
+    },
+    "http_req_duration{op:debit}": {
+      "values": {
+        "p(90)": 193.533,
+        "p(95)": 207.6652,
+        "p(99)": 286.1696499999998,
+        "max": 585.714,
+        "avg": 185.4953794099444,
+        "min": 168.882,
+        "med": 181.011
+      },
+      "thresholds": {
+        "p(99)<300": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "decision_changed": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count==0": {
+          "ok": true
+        }
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 12,
+        "min": 12,
+        "max": 80
+      }
+    },
+    "replays_detected": {
+      "contains": "default",
+      "values": {
+        "count": 783,
+        "rate": 8.587049293007833
+      },
+      "type": "counter"
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0,
+        "p(99)": 14.776189999999998,
+        "max": 85.15,
+        "avg": 0.22212766696124228,
+        "min": 0,
+        "med": 0,
+        "p(90)": 0
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0.03,
+        "p(90)": 0.1,
+        "p(95)": 0.163,
+        "p(99)": 1.0676999999999972,
+        "max": 18.475,
+        "avg": 0.07992330513823843,
+        "min": 0.006
+      }
+    },
+    "settle_before_debit": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 453,
+        "rate": 4.967986372583076
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 31684,
+        "rate": 347.4739077901152
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 165.686,
+        "med": 182.23149999999998,
+        "p(90)": 201.23590000000002,
+        "p(95)": 218.512,
+        "p(99)": 319.0393299999999,
+        "max": 585.768,
+        "avg": 188.1837709253882
+      }
+    },
+    "op_latency": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 201.54840000000002,
+        "p(95)": 218.66349999999997,
+        "p(99)": 319.05856,
+        "max": 586.085,
+        "avg": 188.412783164473,
+        "min": 165.76,
+        "med": 182.458
+      }
+    },
+    "server_errors": {
+      "thresholds": {
+        "count==0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 350,
+        "min": 350,
+        "max": 350
+      }
+    },
+    "http_req_duration{op:reserve}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 165.76,
+        "med": 184.553,
+        "p(90)": 208.81380000000001,
+        "p(95)": 230.39739999999995,
+        "p(99)": 337.79111999999986,
+        "max": 586.085,
+        "avg": 192.194353270878
+      },
+      "thresholds": {
+        "p(99)<300": {
+          "ok": false
+        }
+      }
+    }
+  },
+  "setup_data": {
+    "outcomes": [
+      {
+        "eventId": "E-55",
+        "isLive": false,
+        "market": "Ganador del partido: Boca Juniors",
+        "odds": "2.41"
+      },
+      {
+        "isLive": false,
+        "market": "Ganador del partido: Empate",
+        "odds": "3.22",
+        "eventId": "E-55"
+      },
+      {
+        "odds": "2.95",
+        "eventId": "E-55",
+        "isLive": false,
+        "market": "Ganador del partido: River Plate"
+      },
+      {
+        "eventId": "E-55",
+        "isLive": false,
+        "market": "Más de 2.5 goles: Más de 2.5",
+        "odds": "2.03"
+      },
+      {
+        "eventId": "E-55",
+        "isLive": false,
+        "market": "Más de 2.5 goles: Menos de 2.5",
+        "odds": "1.79"
+      },
+      {
+        "eventId": "E-55",
+        "isLive": false,
+        "market": "Ambos equipos anotan: Sí",
+        "odds": "1.72"
+      },
+      {
+        "market": "Ambos equipos anotan: No",
+        "odds": "2.04",
+        "eventId": "E-55",
+        "isLive": false
+      },
+      {
+        "odds": "2.65",
+        "eventId": "E-71",
+        "isLive": true,
+        "market": "Ganador del partido: Palmeiras"
+      },
+      {
+        "market": "Ganador del partido: Empate",
+        "odds": "2.89",
+        "eventId": "E-71",
+        "isLive": true
+      },
+      {
+        "eventId": "E-71",
+        "isLive": true,
+        "market": "Ganador del partido: Flamengo",
+        "odds": "2.64"
+      },
+      {
+        "eventId": "E-71",
+        "isLive": true,
+        "market": "Más de 2.5 goles: Más de 2.5",
+        "odds": "4.12"
+      },
+      {
+        "eventId": "E-71",
+        "isLive": true,
+        "market": "Más de 2.5 goles: Menos de 2.5",
+        "odds": "1.19"
+      },
+      {
+        "eventId": "E-71",
+        "isLive": true,
+        "market": "Ambos equipos anotan: Sí",
+        "odds": "2.30"
+      },
+      {
+        "eventId": "E-71",
+        "isLive": true,
+        "market": "Ambos equipos anotan: No",
+        "odds": "1.62"
+      },
+      {
+        "eventId": "E-88",
+        "isLive": false,
+        "market": "Ganador del partido: Real Madrid",
+        "odds": "2.29"
+      },
+      {
+        "eventId": "E-88",
+        "isLive": false,
+        "market": "Ganador del partido: Empate",
+        "odds": "3.66"
+      },
+      {
+        "eventId": "E-88",
+        "isLive": false,
+        "market": "Ganador del partido: FC Barcelona",
+        "odds": "3.00"
+      },
+      {
+        "eventId": "E-88",
+        "isLive": false,
+        "market": "Más de 2.5 goles: Más de 2.5",
+        "odds": "1.66"
+      },
+      {
+        "market": "Más de 2.5 goles: Menos de 2.5",
+        "odds": "2.34",
+        "eventId": "E-88",
+        "isLive": false
+      },
+      {
+        "market": "Ambos equipos anotan: Sí",
+        "odds": "1.53",
+        "eventId": "E-88",
+        "isLive": false
+      },
+      {
+        "isLive": false,
+        "market": "Ambos equipos anotan: No",
+        "odds": "2.50",
+        "eventId": "E-88"
+      },
+      {
+        "eventId": "E-92",
+        "isLive": true,
+        "market": "Ganador del partido: Manchester City",
+        "odds": "1.94"
+      },
+      {
+        "isLive": true,
+        "market": "Ganador del partido: Empate",
+        "odds": "3.84",
+        "eventId": "E-92"
+      },
+      {
+        "isLive": true,
+        "market": "Ganador del partido: Arsenal",
+        "odds": "3.86",
+        "eventId": "E-92"
+      },
+      {
+        "market": "Más de 2.5 goles: Más de 2.5",
+        "odds": "1.71",
+        "eventId": "E-92",
+        "isLive": true
+      },
+      {
+        "eventId": "E-92",
+        "isLive": true,
+        "market": "Más de 2.5 goles: Menos de 2.5",
+        "odds": "2.05"
+      },
+      {
+        "eventId": "E-92",
+        "isLive": true,
+        "market": "Ambos equipos anotan: Sí",
+        "odds": "1.69"
+      },
+      {
+        "odds": "2.11",
+        "eventId": "E-92",
+        "isLive": true,
+        "market": "Ambos equipos anotan: No"
+      },
+      {
+        "market": "Ganador del partido: Inter",
+        "odds": "2.11",
+        "eventId": "E-97",
+        "isLive": false
+      },
+      {
+        "eventId": "E-97",
+        "isLive": false,
+        "market": "Ganador del partido: Empate",
+        "odds": "3.32"
+      },
+      {
+        "eventId": "E-97",
+        "isLive": false,
+        "market": "Ganador del partido: Juventus",
+        "odds": "3.72"
+      },
+      {
+        "eventId": "E-97",
+        "isLive": false,
+        "market": "Más de 2.5 goles: Más de 2.5",
+        "odds": "2.13"
+      },
+      {
+        "eventId": "E-97",
+        "isLive": false,
+        "market": "Más de 2.5 goles: Menos de 2.5",
+        "odds": "1.75"
+      },
+      {
+        "eventId": "E-97",
+        "isLive": false,
+        "market": "Ambos equipos anotan: Sí",
+        "odds": "1.84"
+      },
+      {
+        "isLive": false,
+        "market": "Ambos equipos anotan: No",
+        "odds": "1.89",
+        "eventId": "E-97"
+      }
+    ]
+  },
+  "root_group": {
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+      {
+        "passes": 12489,
+        "fails": 0,
+        "name": "reserve 200",
+        "path": "::reserve 200",
+        "id": "37c6245594c081e61113d1c245da9dae"
+      },
+      {
+        "passes": 9694,
+        "fails": 0,
+        "name": "debit 200",
+        "path": "::debit 200",
+        "id": "7a196f0868d2b81e629683d9ccba2f44"
+      },
+      {
+        "passes": 281,
+        "fails": 0,
+        "name": "cancel 200",
+        "path": "::cancel 200",
+        "id": "795d8f11ee23ff18a2f73178c1e633d7"
+      },
+      {
+        "passes": 9219,
+        "fails": 0,
+        "name": "settle 200",
+        "path": "::settle 200",
+        "id": "82ef511c6525d18f9e19bc9c73065452"
+      }
+    ],
+    "name": "",
+    "path": ""
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "p(90)",
+      "p(95)",
+      "p(99)",
+      "max"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": true
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 91183.825
+  }
+}

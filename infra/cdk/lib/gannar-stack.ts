@@ -27,6 +27,8 @@ export interface GannarStackProps extends cdk.StackProps {
   apiDesiredCount: number;
   /** 1 es más barato; 2 evita que una caída de zona deje a las tareas sin salida a internet. */
   natGateways: number;
+  /** Si es true, al borrar la pila se guarda un snapshot final de la base. */
+  snapshotOnDelete?: boolean;
 }
 
 /**
@@ -89,8 +91,11 @@ export class GannarStack extends cdk.Stack {
       cloudwatchLogsExports: ['postgresql'],
       cloudwatchLogsRetention: logs.RetentionDays.TWO_WEEKS,
       autoMinorVersionUpgrade: true,
-      deletionProtection: false, // prueba técnica: `cdk destroy` debe poder limpiar todo
-      removalPolicy: cdk.RemovalPolicy.SNAPSHOT,
+      // Prueba técnica: `cdk destroy` limpia todo, sin snapshots que sigan cobrando. En producción real:
+      //   cdk deploy -c snapshotOnDelete=true   (y activar deletionProtection)
+      deletionProtection: false,
+      removalPolicy: props.snapshotOnDelete ? cdk.RemovalPolicy.SNAPSHOT : cdk.RemovalPolicy.DESTROY,
+      deleteAutomatedBackups: !props.snapshotOnDelete,
     });
 
     // ------------------------------------------------------------------ cómputo
@@ -146,6 +151,9 @@ export class GannarStack extends cdk.Stack {
     webTask.addContainer('web', {
       image: webImage,
       portMappings: [{ containerPort: 3000 }],
+      // El runtime de ECS fija HOSTNAME al nombre del contenedor y Next.js escucharía solo en esa IP
+      // (el health check a 127.0.0.1 fallaría). Se fuerza aquí, no en el Dockerfile.
+      environment: { HOSTNAME: '0.0.0.0', PORT: '3000' },
       logging: ecs.LogDrivers.awsLogs({ streamPrefix: 'web', logRetention: logs.RetentionDays.TWO_WEEKS }),
       healthCheck: {
         command: ['CMD-SHELL', "node -e \"fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""],
@@ -176,7 +184,7 @@ export class GannarStack extends cdk.Stack {
       desiredCount: 2,
       healthCheckGracePeriod: cdk.Duration.seconds(60),
     });
-    db.connections.allowDefaultPortFrom(apiService, 'API -> Postgres');
+    db.connections.allowDefaultPortFrom(apiService, 'API to Postgres');
 
     // ------------------------------------------------------------------ balanceador
     const alb = new elbv2.ApplicationLoadBalancer(this, 'Alb', {
@@ -211,8 +219,8 @@ export class GannarStack extends cdk.Stack {
     });
     apiTg.addTarget(apiService);
     webTg.addTarget(webService);
-    apiService.connections.allowFrom(alb, ec2.Port.tcp(4000), 'ALB -> API');
-    webService.connections.allowFrom(alb, ec2.Port.tcp(3000), 'ALB -> Web');
+    apiService.connections.allowFrom(alb, ec2.Port.tcp(4000), 'ALB to API');
+    webService.connections.allowFrom(alb, ec2.Port.tcp(3000), 'ALB to Web');
 
     let listener: elbv2.ApplicationListener;
     let extraConditions: elbv2.ListenerCondition[] = [];
