@@ -96,144 +96,150 @@ export async function buildApp({ config, db, rules }: AppDeps): Promise<{ app: F
     return reply.status(500).send({ error: 'INTERNAL_ERROR', message: 'Error interno' });
   });
 
-  // ------------------------------------------------------------------ salud
-  app.get('/health/live', async () => ({ status: 'ok' }));
-  app.get('/health', async (_req, reply) => {
-    try {
-      await db.query('SELECT 1');
-      return { status: 'ok', rulesVersion: rules.get().version };
-    } catch {
-      return reply.status(503).send({ status: 'db_unavailable' });
-    }
-  });
-  app.get('/metrics', async () => ({ ...metrics.snapshot(), rulesVersion: rules.get().version }));
+  // Las mismas rutas se exponen en la raíz y bajo /api: en AWS el balanceador reparte /api/* a la API
+  // y el resto a la web, sin reescribir rutas.
+  const routes = async (r: FastifyInstance) => {
+    // ------------------------------------------------------------------ salud
+    r.get('/health/live', async () => ({ status: 'ok' }));
+    r.get('/health', async (_req, reply) => {
+      try {
+        await db.query('SELECT 1');
+        return { status: 'ok', rulesVersion: rules.get().version };
+      } catch {
+        return reply.status(503).send({ status: 'db_unavailable' });
+      }
+    });
+    r.get('/metrics', async () => ({ ...metrics.snapshot(), rulesVersion: rules.get().version }));
 
-  // ------------------------------------------------- operaciones del proveedor
-  app.post('/wallet/reserve', async (req) => wallet.reserve(parse(ReserveRequestSchema, req.body)));
-  app.post('/wallet/debit', async (req) => wallet.debit(parse(DebitRequestSchema, req.body).reserveId));
-  app.post('/wallet/settle', async (req) => wallet.settle(parse(SettleRequestSchema, req.body)));
-  app.post('/wallet/cancel', async (req) => wallet.cancel(parse(CancelRequestSchema, req.body).reserveId));
+    // ------------------------------------------------- operaciones del proveedor
+    r.post('/wallet/reserve', async (req) => wallet.reserve(parse(ReserveRequestSchema, req.body)));
+    r.post('/wallet/debit', async (req) => wallet.debit(parse(DebitRequestSchema, req.body).reserveId));
+    r.post('/wallet/settle', async (req) => wallet.settle(parse(SettleRequestSchema, req.body)));
+    r.post('/wallet/cancel', async (req) => wallet.cancel(parse(CancelRequestSchema, req.body).reserveId));
 
-  // Saldo del jugador (se crea con saldo simulado si no existía).
-  app.get<{ Params: { id: string }; Querystring: { currency?: string } }>('/players/:id', async (req) => {
-    const id = parse(z.string().min(1).max(64), req.params.id);
-    const currency = parse(z.string().regex(/^[A-Z]{3}$/).default('USD'), req.query.currency);
-    await bo.upsertPlayer(id, currency, config.defaultPlayerBalance);
-    const p = await bo.getPlayer(id);
-    return {
-      id,
-      currency: p!.currency,
-      balance: p!.balance,
-      reserved: p!.reserved,
-      available: fromCents(toCents(p!.balance) - toCents(p!.reserved)),
-      riskLevel: p!.riskLevel,
-    };
-  });
+    // Saldo del jugador (se crea con saldo simulado si no existía).
+    r.get<{ Params: { id: string }; Querystring: { currency?: string } }>('/players/:id', async (req) => {
+      const id = parse(z.string().min(1).max(64), req.params.id);
+      const currency = parse(z.string().regex(/^[A-Z]{3}$/).default('USD'), req.query.currency);
+      await bo.upsertPlayer(id, currency, config.defaultPlayerBalance);
+      const p = await bo.getPlayer(id);
+      return {
+        id,
+        currency: p!.currency,
+        balance: p!.balance,
+        reserved: p!.reserved,
+        available: fromCents(toCents(p!.balance) - toCents(p!.reserved)),
+        riskLevel: p!.riskLevel,
+      };
+    });
 
-  // Partido y cuotas.
-  app.get<{ Querystring: { eventId?: string } }>('/events', async (req) => {
-    const eventId = req.query.eventId && FIXTURE_IDS.includes(req.query.eventId) ? req.query.eventId : undefined;
-    return generateMatch(eventId);
-  });
-  app.get('/events/all', async () => FIXTURE_IDS.map((id) => generateMatch(id)));
+    // Partido y cuotas.
+    r.get<{ Querystring: { eventId?: string } }>('/events', async (req) => {
+      const eventId = req.query.eventId && FIXTURE_IDS.includes(req.query.eventId) ? req.query.eventId : undefined;
+      return generateMatch(eventId);
+    });
+    r.get('/events/all', async () => FIXTURE_IDS.map((id) => generateMatch(id)));
 
-  // ------------------------------------------------------------ back office
-  const Page = z.object({
-    limit: z.coerce.number().int().min(1).max(200).default(50),
-    offset: z.coerce.number().int().min(0).default(0),
-  });
+    // ------------------------------------------------------------ back office
+    const Page = z.object({
+      limit: z.coerce.number().int().min(1).max(200).default(50),
+      offset: z.coerce.number().int().min(0).default(0),
+    });
 
-  app.get('/bo/summary', async () => ({ ...(await bo.summary()), rulesVersion: rules.get().version }));
+    r.get('/bo/summary', async () => ({ ...(await bo.summary()), rulesVersion: rules.get().version }));
 
-  app.get('/bo/players', async (req) => {
-    const q = parse(
-      Page.extend({ level: z.enum(RISK_LEVELS).optional(), q: z.string().max(64).optional() }),
-      req.query,
-    );
-    return bo.listPlayers(q);
-  });
+    r.get('/bo/players', async (req) => {
+      const q = parse(
+        Page.extend({ level: z.enum(RISK_LEVELS).optional(), q: z.string().max(64).optional() }),
+        req.query,
+      );
+      return bo.listPlayers(q);
+    });
 
-  app.get<{ Params: { id: string } }>('/bo/players/:id', async (req) => {
-    const p = await bo.getPlayer(req.params.id);
-    if (!p) throw new WalletError(404, 'PLAYER_NOT_FOUND', `No existe el jugador ${req.params.id}`);
-    return p;
-  });
+    r.get<{ Params: { id: string } }>('/bo/players/:id', async (req) => {
+      const p = await bo.getPlayer(req.params.id);
+      if (!p) throw new WalletError(404, 'PLAYER_NOT_FOUND', `No existe el jugador ${req.params.id}`);
+      return p;
+    });
 
-  app.get<{ Params: { id: string } }>('/bo/players/:id/decisions', async (req) => {
-    const q = parse(
-      z.object({
-        limit: z.coerce.number().int().min(1).max(200).default(50),
-        decision: z.enum(['ACCEPTED', 'REJECTED']).optional(),
-        before: z.string().datetime().optional(),
-      }),
-      req.query,
-    );
-    return bo.decisions({ playerId: req.params.id, ...q });
-  });
+    r.get<{ Params: { id: string } }>('/bo/players/:id/decisions', async (req) => {
+      const q = parse(
+        z.object({
+          limit: z.coerce.number().int().min(1).max(200).default(50),
+          decision: z.enum(['ACCEPTED', 'REJECTED']).optional(),
+          before: z.string().datetime().optional(),
+        }),
+        req.query,
+      );
+      return bo.decisions({ playerId: req.params.id, ...q });
+    });
 
-  app.get('/bo/decisions', async (req) => {
-    const q = parse(
-      z.object({
-        limit: z.coerce.number().int().min(1).max(200).default(50),
-        decision: z.enum(['ACCEPTED', 'REJECTED']).optional(),
-        before: z.string().datetime().optional(),
-      }),
-      req.query,
-    );
-    return bo.decisions(q);
-  });
+    r.get('/bo/decisions', async (req) => {
+      const q = parse(
+        z.object({
+          limit: z.coerce.number().int().min(1).max(200).default(50),
+          decision: z.enum(['ACCEPTED', 'REJECTED']).optional(),
+          before: z.string().datetime().optional(),
+        }),
+        req.query,
+      );
+      return bo.decisions(q);
+    });
 
-  app.get<{ Params: { reserveId: string } }>('/bo/bets/:reserveId', async (req) => {
-    const b = await bo.explainBet(req.params.reserveId);
-    if (!b) throw new WalletError(404, 'BET_NOT_FOUND', `No existe la apuesta ${req.params.reserveId}`);
-    return b;
-  });
+    r.get<{ Params: { reserveId: string } }>('/bo/bets/:reserveId', async (req) => {
+      const b = await bo.explainBet(req.params.reserveId);
+      if (!b) throw new WalletError(404, 'BET_NOT_FOUND', `No existe la apuesta ${req.params.reserveId}`);
+      return b;
+    });
 
-  app.get('/bo/exposure', async (req) => bo.exposure(parse(Page, req.query).limit));
+    r.get('/bo/exposure', async (req) => bo.exposure(parse(Page, req.query).limit));
 
-  app.post('/bo/players', async (req) => {
-    const body = parse(
-      z.object({
-        id: z.string().min(1).max(64),
-        currency: z.string().regex(/^[A-Z]{3}$/).default('USD'),
-        balance: z.string().refine(isMoneyString, 'Monto inválido').default(config.defaultPlayerBalance),
-      }),
-      req.body,
-    );
-    return { id: body.id, ...(await bo.upsertPlayer(body.id, body.currency, body.balance)) };
-  });
+    r.post('/bo/players', async (req) => {
+      const body = parse(
+        z.object({
+          id: z.string().min(1).max(64),
+          currency: z.string().regex(/^[A-Z]{3}$/).default('USD'),
+          balance: z.string().refine(isMoneyString, 'Monto inválido').default(config.defaultPlayerBalance),
+        }),
+        req.body,
+      );
+      return { id: body.id, ...(await bo.upsertPlayer(body.id, body.currency, body.balance)) };
+    });
 
-  // Simulador de actividad (para probar el servicio sin hacer clic manualmente).
-  app.get('/bo/simulator', async () => sim.status());
-  app.post('/bo/simulator/start', async (req) => {
-    const body = parse(
-      z.object({
-        players: z.number().int().min(5).max(500).default(60),
-        ratePerSecond: z.number().min(1).max(150).default(25),
-        durationSeconds: z.number().int().min(5).max(900).default(90),
-      }),
-      req.body ?? {},
-    );
-    return sim.start(body);
-  });
-  app.post('/bo/simulator/stop', async () => sim.stop());
+    // Simulador de actividad (para probar el servicio sin hacer clic manualmente).
+    r.get('/bo/simulator', async () => sim.status());
+    r.post('/bo/simulator/start', async (req) => {
+      const body = parse(
+        z.object({
+          players: z.number().int().min(5).max(500).default(60),
+          ratePerSecond: z.number().min(1).max(150).default(25),
+          durationSeconds: z.number().int().min(5).max(900).default(90),
+        }),
+        req.body ?? {},
+      );
+      return sim.start(body);
+    });
+    r.post('/bo/simulator/stop', async () => sim.stop());
 
-  app.get('/bo/rules', async () => rules.get());
-  app.get('/bo/rules/history', async (req) => rules.history(parse(Page, req.query).limit));
-  app.put('/bo/rules', async (req) => {
-    const body = parse(
-      z.object({
-        config: z.unknown(),
-        note: z.string().max(500).optional(),
-        expectedVersion: z.number().int().optional(),
-      }),
-      req.body,
-    );
-    const operator = String(req.headers['x-operator'] ?? 'operador').slice(0, 64);
-    const snap = await rules.update(body.config, operator, body.note ?? null, body.expectedVersion);
-    req.log.info({ evt: 'rules_updated', version: snap.version, operator }, 'reglas actualizadas');
-    return snap;
-  });
+    r.get('/bo/rules', async () => rules.get());
+    r.get('/bo/rules/history', async (req) => rules.history(parse(Page, req.query).limit));
+    r.put('/bo/rules', async (req) => {
+      const body = parse(
+        z.object({
+          config: z.unknown(),
+          note: z.string().max(500).optional(),
+          expectedVersion: z.number().int().optional(),
+        }),
+        req.body,
+      );
+      const operator = String(req.headers['x-operator'] ?? 'operador').slice(0, 64);
+      const snap = await rules.update(body.config, operator, body.note ?? null, body.expectedVersion);
+      req.log.info({ evt: 'rules_updated', version: snap.version, operator }, 'reglas actualizadas');
+      return snap;
+    });
+  };
+  await app.register(routes);
+  await app.register(routes, { prefix: '/api' });
 
   return { app, metrics };
 }

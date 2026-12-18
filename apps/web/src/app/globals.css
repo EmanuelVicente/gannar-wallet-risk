@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/montserrat';
+
+/*
+ * Tokens de marca GANNAR, tomados de gannar.com (tema oscuro):
+ *   fondo #0f1328, superficies #151b33 / #1b203c / #283152, azul de marca #0b78d0,
+ *   verde de acción #3bbf57, naranja deportes #e8923a, dorado de premio #ffb300,
+ *   tipografía Montserrat, radios de 6-8 px.
+ */
+@theme {
+  --font-sans: 'Montserrat Variable', system-ui, sans-serif;
+
+  --color-foundation-900: #0f1328;
+  --color-foundation-800: #151b33;
+  --color-foundation-750: #191e39;
+  --color-foundation-700: #1b203c;
+  --color-foundation-500: #202747;
+  --color-foundation-400: #283152;
+  --color-foundation-300: #343e65;
+  --color-foundation-50: #525a99;
+
+  --color-brand-300: #51afff;
+  --color-brand-400: #1a96f5;
+  --color-brand-450: #0c83e4;
+  --color-brand-500: #0b78d0;
+
+  --color-ink-50: #ffffff;
+  --color-ink-100: #e8e5ff;
+  --color-ink-200: #c8c6e0;
+  --color-ink-300: #a9a6d5;
+  --color-ink-400: #7d7e97;
+
+  --color-go-350: #4ade6c;
+  --color-go-400: #3bbf57;
+  --color-danger-300: #ed6973;
+  --color-danger-500: #e51a2a;
+  --color-sport-300: #f0a95c;
+  --color-sport-400: #e8923a;
+  --color-prize-500: #ffb300;
+
+  --color-line: rgb(82 90 153 / 0.2);
+  --radius-gn: 0.5rem;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-foundation-900);
+  color: var(--color-ink-50);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+::selection {
+  background: var(--color-brand-500);
+}
+
+input,
+select,
+textarea {
+  background: var(--color-foundation-400);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  color: var(--color-ink-50);
+  padding: 0.45rem 0.7rem;
+  outline: none;
+  font: inherit;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-brand-500);
+  box-shadow: 0 0 0 2px rgb(11 120 208 / 0.35);
+}
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--color-foundation-300);
+  border-radius: 8px;
+}
