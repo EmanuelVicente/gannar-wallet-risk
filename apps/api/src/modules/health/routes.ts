@@ -7,16 +7,18 @@ export interface HealthDeps {
   db: Db;
   rules: RulesStore;
   metrics: Metrics;
+  /** Commit desplegado: permite comprobar con un curl qué código corre en cada entorno. */
+  commit: string;
 }
 
 export const healthRoutes =
-  ({ db, rules, metrics }: HealthDeps): FastifyPluginAsync =>
+  ({ db, rules, metrics, commit }: HealthDeps): FastifyPluginAsync =>
   async (r) => {
-    r.get('/health/live', async () => ({ status: 'ok' }));
+    r.get('/health/live', async () => ({ status: 'ok', commit }));
     r.get('/health', async (_req, reply) => {
       try {
         await db.query('SELECT 1');
-        return { status: 'ok', rulesVersion: rules.get().version };
+        return { status: 'ok', commit, rulesVersion: rules.get().version };
       } catch {
         return reply.status(503).send({ status: 'db_unavailable' });
       }

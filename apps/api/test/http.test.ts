@@ -189,7 +189,10 @@ describe('eventos y salud', () => {
   });
 
   it('health y metrics', async () => {
-    expect((await app.inject({ method: 'GET', url: '/health' })).statusCode).toBe(200);
+    const health = await app.inject({ method: 'GET', url: '/health' });
+    expect(health.statusCode).toBe(200);
+    expect(health.json().commit).toBe('dev'); // sin GIT_SHA (ejecución local o pruebas)
+    expect((await app.inject({ method: 'GET', url: '/api/health/live' })).json().commit).toBe('dev');
     await post('/wallet/reserve', example());
     const m = (await app.inject({ method: 'GET', url: '/metrics' })).json();
     expect(m.latencyMs['reserve.totalMs'].samples).toBeGreaterThan(0);

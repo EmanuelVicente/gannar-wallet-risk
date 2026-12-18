@@ -59,7 +59,7 @@ export async function buildApp({ config, db, rules }: AppDeps): Promise<{ app: F
   // Las mismas rutas se exponen en la raíz y bajo /api: en AWS el balanceador reparte /api/* a la API
   // y el resto a la web, sin reescribir rutas.
   const routes = async (r: FastifyInstance) => {
-    await r.register(healthRoutes({ db, rules, metrics }));
+    await r.register(healthRoutes({ db, rules, metrics, commit: config.gitSha }));
     await r.register(walletRoutes({ wallet }));
     await r.register(playersRoutes({ players, defaultPlayerBalance: config.defaultPlayerBalance }));
     await r.register(eventsRoutes);

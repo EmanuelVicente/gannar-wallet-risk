@@ -29,6 +29,8 @@ export interface GannarStackProps extends cdk.StackProps {
   natGateways: number;
   /** Si es true, al borrar la pila se guarda un snapshot final de la base. */
   snapshotOnDelete?: boolean;
+  /** Commit de git desplegado; la API lo expone en /health. */
+  gitSha: string;
 }
 
 /**
@@ -133,6 +135,7 @@ export class GannarStack extends cdk.Stack {
         // Endurecimiento posible: incluir el bundle de CA de RDS y usar verify-full.
         PGSSLMODE: 'no-verify',
         DEFAULT_PLAYER_BALANCE: '1000.00',
+        GIT_SHA: props.gitSha,
       },
       secrets: {
         DB_USER: ecs.Secret.fromSecretsManager(db.secret!, 'username'),
@@ -387,6 +390,7 @@ export class GannarStack extends cdk.Stack {
     // ------------------------------------------------------------------ salidas
     new cdk.CfnOutput(this, 'Url', { value: publicUrl, description: 'URL pública (front, back office y API)' });
     new cdk.CfnOutput(this, 'ProviderEndpoint', { value: `${publicUrl}/wallet/reserve`, description: 'Base de las operaciones del proveedor' });
+    new cdk.CfnOutput(this, 'Commit', { value: props.gitSha, description: 'Commit de git desplegado (también en GET /health)' });
     new cdk.CfnOutput(this, 'AlbDns', { value: alb.loadBalancerDnsName });
     new cdk.CfnOutput(this, 'DbEndpoint', { value: db.dbInstanceEndpointAddress });
     new cdk.CfnOutput(this, 'DbSecretArn', { value: db.secret!.secretArn });

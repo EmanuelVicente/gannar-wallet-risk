@@ -284,6 +284,13 @@ npx cdk destroy
 
 Requiere Docker en la máquina que despliega (CDK construye y publica las imágenes en ECR) y credenciales con permisos de CloudFormation/ECS/RDS/EC2/IAM.
 
+**Qué código corre en AWS.** Cada despliegue estampa el commit de git en la API (`GIT_SHA`, lo calcula `infra/cdk/bin/app.ts`) y lo expone en `/health`. Si hay cambios sin commitear, el valor termina en `-dirty`: despliega siempre desde un árbol limpio.
+
+```bash
+curl -s https://d2l6g832c5o272.cloudfront.net/api/health | jq .commit   # lo que corre en AWS
+git rev-parse HEAD                                                       # lo que tienes en local
+```
+
 Por defecto la base se **elimina** con la pila (`cdk destroy` no deja nada facturando). Para conservar una copia final: `npx cdk destroy` tras desplegar con `-c snapshotOnDelete=true`. La pila de prueba cuesta ≈ 8 USD/día encendida: **destruirla al terminar de evaluar**.
 
 ### Costo mensual estimado (precios de us-east-1; us-east-2 es equivalente, bajo demanda, precios públicos aproximados)
