@@ -119,7 +119,7 @@ sequenceDiagram
 | Una instancia muere en medio de una transacción | Postgres deshace la transacción | Cada operación es una transacción: todo o nada. El proveedor reintenta y la idempotencia lo resuelve. Probado con `kill -9` bajo carga. |
 | Cae una instancia o una zona | El ALB deja de enviarle tráfico en ~20 s; ECS lanza una tarea nueva | La API no guarda estado local (solo un caché de reglas que se vuelve a leer). |
 | Cae la base primaria | RDS Multi-AZ conmuta a la réplica síncrona (1–2 min) | Las solicitudes en ese lapso devuelven 503 + `Retry-After`; el proveedor reintenta. No se confirmó nada que no esté replicado. |
-| Deadlock o conflicto de serialización | Se reintenta la transacción (hasta 3 veces) | Orden global de bloqueo: apuesta → jugador → exposición (ordenada). |
+| Deadlock o conflicto de serialización | Se reintenta la transacción completa (hasta 4 intentos) | Orden global de bloqueo: apuesta → jugador → exposición (ordenada). |
 | Se cambia una regla de riesgo | Se aplica en segundos a todas las instancias | `NOTIFY` por Postgres, con sondeo cada 5 s como respaldo. Cada decisión guarda la versión de reglas con la que se tomó. |
 
 ---

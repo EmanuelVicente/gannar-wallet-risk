@@ -179,7 +179,7 @@ export class WalletService {
         reserveId: req.reserveId,
         playerId: req.playerId,
         decision: response.decision,
-        level: response.riskLevel,
+        riskLevel: response.riskLevel, // no usar `level`: choca con el nivel del log de pino
         reasons: response.reasons.map((r) => r.code),
         signals: response.signals.map((s) => s.code),
         stageMs: Object.fromEntries(Object.entries(stages).map(([k, v]) => [k, Math.round(v * 100) / 100])),
