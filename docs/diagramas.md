@@ -145,7 +145,7 @@ flowchart TB
     cf["CloudFront<br/>HTTPS *.cloudfront.net<br/>(o dominio propio + ACM + Route 53)"]
   end
 
-  subgraph vpc["VPC 10.0.0.0/16 - 2 zonas de disponibilidad"]
+  subgraph vpc["VPC 10.0.0.0/16 - us-east-2 - 2 zonas de disponibilidad"]
     direction TB
 
     subgraph pub["Subredes publicas"]

@@ -1,6 +1,6 @@
 # Uso de IA
 
-> Borrador honesto del uso de IA en este proyecto. Está escrito a partir del historial real de la sesión de trabajo; conviene que la persona que presenta la prueba lo revise y agregue su propia experiencia.
+Resumen del uso de IA en este proyecto, escrito a partir del historial real de la sesión de trabajo.
 
 ## Herramientas
 
@@ -10,11 +10,11 @@
 | **Navegador integrado de Cursor (CDP)** | Leer el sitio de GANNAR (colores, tipografía, radios) y revisar visualmente el front y el back office con capturas. |
 | **k6, PostgreSQL 16, vitest, tsc, ESLint** | Verificación: la IA propone, estas herramientas deciden. |
 
-Quién hizo qué: el enunciado, el plan de fases, las decisiones de alcance (desplegar en AWS real, explicar cada decisión, tomar la marca del sitio de GANNAR) y la aprobación de cada paso fueron de la persona que presenta la prueba. La escritura del código la hizo el asistente; la persona puede auditar todo el historial de commits y la transcripción de la sesión.
+Quién hizo qué: el enunciado, el plan de fases, las decisiones de alcance (desplegar en AWS real, que se explique cada decisión, tomar la marca del sitio de GANNAR) y la aprobación de cada paso fueron míos. La escritura del código la hizo el asistente; todo el historial queda auditable en los commits.
 
 ## Cómo se trabajó
 
-1. **Primero un plan**, antes de código: se pidió "armar un plan paso a paso entendiendo qué estamos haciendo" y se acordó una división en fases (esquema y dinero → motor de riesgo → API → simulador → front → carga → AWS → entregables). Esto evitó empezar por la interfaz y dejar el dinero para el final, que es donde está el 25 % de la nota.
+1. **Primero un plan**, antes de código: se pidió "armar un plan paso a paso entendiendo qué estamos haciendo" y se acordó una división en fases (esquema y dinero → motor de riesgo → API → simulador → front → carga → AWS → entregables). Esto evitó empezar por la interfaz y dejar el dinero para el final, que es donde un error cuesta más.
 2. **Diseño del dinero antes que todo lo demás**: se decidió la máquina de estados, los bloqueos y las restricciones de la base antes de escribir endpoints.
 3. **Cada fase terminaba con evidencia**: tests en verde, o una medición, antes de pasar a la siguiente.
 
@@ -43,12 +43,12 @@ Lo que hizo útil al plan, y que se aplicó fase por fase: **definir el dinero a
 
 ## Cómo se verificó lo que escribió la IA
 
-- **Tests de integración contra Postgres real, sin mocks** (55): flujo básico, rechazos con saldo intacto, 50 operaciones idénticas en paralelo, resultados fuera de orden, 100 reservas simultáneas del mismo jugador, mezcla aleatoria sobre muchos jugadores, exposición bajo concurrencia, reglas editables y propagación entre instancias, unicidad por diseño (la base se niega a duplicar un cobro o dejar saldo negativo aunque la lógica fallara).
+- **Tests de integración contra Postgres real, sin mocks** (59): flujo básico, rechazos con saldo intacto, 50 operaciones idénticas en paralelo, resultados fuera de orden, 100 reservas simultáneas del mismo jugador, mezcla aleatoria sobre muchos jugadores, exposición bajo concurrencia, reglas editables y propagación entre instancias, unicidad por diseño (la base se niega a duplicar un cobro o dejar saldo negativo aunque la lógica fallara).
 - **`load/verify.sql`**: 7 invariantes de dinero sobre la base **después de cada carga**; falla si hay una sola violación. Se ejecutó tras cada corrida (la principal, el estrés, la caída de instancia con `kill -9` y la ráfaga de 20 000 resultados): 0 violaciones.
 - **Mediciones con k6** de p50/p95/p99 por operación, con umbrales que hacen fallar la corrida si el p99 supera 300 ms o hay un error.
 - **Revisión visual con capturas** del front y del back office: apuesta, rechazo, simulador, filtros, edición de reglas con diff e historial, y el modal que explica una decisión.
 - **Lectura del código generado**, en particular las sentencias SQL con CTE y el orden de bloqueo (apuesta → jugador → exposición), que es donde un error silencioso sería más costoso.
-- **Lo que no se pudo verificar**, dicho explícitamente: `docker compose up` de punta a punta, el *failover* de RDS Multi-AZ, y una carga de 1 000 req/s en AWS (se midieron ~350 req/s desde un portátil). Lo que sí se verificó en la cuenta real: el despliegue, el flujo de la billetera con idempotencia y rechazo con saldo intacto, y la latencia medida por el ALB. El primer despliegue falló por detalles que `cdk synth` no detecta (descripciones de *security groups*, `HOSTNAME` de Next.js, región restringida por la organización); se corrigieron.
+- **Lo que no se pudo verificar**, dicho explícitamente: el *failover* de RDS Multi-AZ, y una carga de 1 000 req/s en AWS (se midieron ~350 req/s desde una notebook). Lo que sí se verificó en la cuenta real: el despliegue, el flujo de la billetera con idempotencia y rechazo con saldo intacto, y la latencia medida por el ALB. `docker compose up --build` también se probó de punta a punta. El primer despliegue falló por detalles que `cdk synth` no detecta (descripciones de *security groups*, `HOSTNAME` de Next.js, región restringida por la organización); se corrigieron.
 
 ## Riesgos que se asumieron al usar IA, y cómo se mitigaron
 

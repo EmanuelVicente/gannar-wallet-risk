@@ -68,7 +68,7 @@ Los resúmenes completos de k6 están en `results/*.summary.json`, los tiempos p
 
 ## Resultados en AWS
 
-Despliegue real en `us-east-2` (2 tareas de API de 0,5 vCPU, RDS `db.t4g.medium` Multi-AZ), contra la URL pública de CloudFront. k6 corrió **desde un portátil en Argentina**, con `API_PREFIX=/api`:
+Despliegue real en `us-east-2` (2 tareas de API de 0,5 vCPU, RDS `db.t4g.medium` Multi-AZ), contra la URL pública de CloudFront. k6 corrió **desde una notebook en Argentina**, con `API_PREFIX=/api`:
 
 ```bash
 k6 run -e BASE_URLS=https://d2l6g832c5o272.cloudfront.net -e API_PREFIX=/api -e DURATION=90s -e BET_RATE=100 -e HOT_RATE=5 -e RETRIES=2 load/wallet.k6.js
@@ -81,7 +81,7 @@ k6 run -e BASE_URLS=https://d2l6g832c5o272.cloudfront.net -e API_PREFIX=/api -e 
 
 Cómo leerlo, sin maquillar:
 
-- **Los ~180 ms del cliente son red** (Argentina → Ohio con TLS y CloudFront), no tiempo de servicio. El ALB mide ~9–11 ms de mediana en la API. Por eso el p99 que medimos desde el portátil (319–338 ms) queda apenas por encima de 300 ms: el servidor aporta, en caliente, entre 94 y 235 ms en el p99.
+- **Los ~180 ms del cliente son red** (Argentina → Ohio con TLS y CloudFront), no tiempo de servicio. El ALB mide ~9–11 ms de mediana en la API. Por eso el p99 que medimos desde la notebook (319–338 ms) queda apenas por encima de 300 ms: el servidor aporta, en caliente, entre 94 y 235 ms en el p99.
 - **El primer minuto, en frío, tuvo un p99 de ~1 s** en el servidor: con la API recién desplegada, las conexiones a RDS (TLS) y el JIT de Node se calientan con la primera ráfaga. La CPU no era el límite (API ≤ 24 %, RDS ≤ 8 %). Una mitigación sin implementar: precalentar el pool de conexiones al arrancar y antes de entrar al balanceador.
 - La consistencia no se vio afectada: 0 errores de servidor y 0 decisiones cambiadas entre reintentos.
 - **No verificado en AWS:** `verify.sql` sobre RDS (la base está en subredes aisladas) ni la carga de 1 000 req/s. Esas cifras (p99 de 6,7 ms) son las locales de arriba.

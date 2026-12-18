@@ -10,9 +10,8 @@ Servicio que decide en tiempo real si acepta una apuesta y mantiene consistentes
 | **Diagramas** | [docs/diagramas.md](docs/diagramas.md): (1) componentes, camino de una apuesta y fallos; (2) arquitectura de producción en AWS |
 | **Pruebas de carga y resultados** | [load/README.md](load/README.md) |
 | **Uso de IA** | [AI.md](AI.md) |
-| **Guion del video (≤ 5 min)** | [docs/guion-video.md](docs/guion-video.md) |
 
-**Resultado en una línea:** a ~1 000 req/s el p99 medido es de 6,7 ms (objetivo 300 ms); a 2 650 req/s sobre un único mercado es de 19 ms; una instancia matada con `kill -9` en plena carga no provocó ni un cobro doble ni un saldo negativo; 20 000 resultados mezclados en 60 s terminaron todos liquidados. Detalle y limitaciones del entorno en [load/README.md](load/README.md).
+**Resultado en una línea:** en una máquina local, a ~1 000 req/s el p99 medido es de 6,7 ms (objetivo 300 ms) y a 2 650 req/s sobre un único mercado es de 19 ms; una instancia matada con `kill -9` en plena carga no provocó ni un cobro doble ni un saldo negativo; 20 000 resultados mezclados en 60 s terminaron todos liquidados. En AWS (~350 req/s, medido desde Argentina) el p99 del servidor, según el ALB, fue de 94–235 ms con el servicio en caliente, con un pico de ~1 s en el primer minuto en frío. Detalle y limitaciones del entorno en [load/README.md](load/README.md).
 
 ---
 
@@ -56,7 +55,7 @@ docker compose up --build --scale api=2   # 2 réplicas de la API detrás de ngi
 
 Front: http://localhost:3000 · Back office: http://localhost:3000/backoffice · API: http://localhost:4000
 
-> Los Dockerfiles se construyeron y se ejecutan en AWS (`cdk deploy` los compila y los publica en ECR). El archivo `docker-compose.yml` en sí **no se ejecutó de punta a punta** en la máquina de desarrollo; si falla algo, la Opción B es la que se usó para desarrollar y medir, contra Postgres 16.
+> Probado de punta a punta: `docker compose up --build` levanta la base, la API, nginx y el front; el front y el back office responden y la reserva del ejemplo devuelve `ACCEPTED`. Si el puerto 5432 está ocupado por un Postgres local, hay que liberarlo o cambiar el mapeo de `db` en `docker-compose.yml`. La Opción B es la que se usó para desarrollar y medir.
 
 ### Opción B: Node local (la que se usó para desarrollar y medir)
 
@@ -73,7 +72,7 @@ PORT=4000 npm run dev:api
 API_URL=http://localhost:4000 npm run dev:web
 ```
 
-La app **no lee archivos `.env`**: las variables se exportan en la shell (como `DATABASE_URL` arriba). [`.env.example`](.env.example) solo lista las disponibles y sus valores por defecto. Si no tenés Postgres instalado, podés levantar solo la base con `docker compose up -d db` y usar `DATABASE_URL=postgres://gannar:gannar@localhost:5432/gannar` (para las pruebas, crear también `gannar_test`: `docker compose exec db createdb -U gannar gannar_test`, y exportar `TEST_DATABASE_URL=postgres://gannar:gannar@localhost:5432/gannar_test`). Este atajo con Docker no se ejecutó.
+La app **no lee archivos `.env`**: las variables se exportan en la shell (como `DATABASE_URL` arriba). [`.env.example`](.env.example) solo lista las disponibles y sus valores por defecto. Si no tenés Postgres instalado, podés levantar solo la base con `docker compose up -d db` y usar `DATABASE_URL=postgres://gannar:gannar@localhost:5432/gannar` (para las pruebas, crear también `gannar_test`: `docker compose exec db createdb -U gannar gannar_test`, y exportar `TEST_DATABASE_URL=postgres://gannar:gannar@localhost:5432/gannar_test`).
 
 El simulador también se lanza desde el back office (pestaña Resumen) o por consola:
 
@@ -249,7 +248,7 @@ Ejemplo de línea de log:
 
 (Línea real de la prueba de carga. En otra línea del mismo jugador, `lockMs: 15.71` de un `totalMs: 30.06` muestra que el tiempo se fue esperando el bloqueo del jugador, no calculando riesgo.)
 
-**Dónde se va el tiempo.** Cada reserve mide las etapas: `acquire` (conexión del pool), `lock` (esperar el bloqueo del jugador), `risk` (evaluar, ~0,02 ms), `insertBet`, `exposure`, `updatePlayer`, `commit` y `total`. `GET /metrics` expone p50/p95/p99 por etapa y por ruta. En la corrida de ~1 000 req/s, el p99 del `reserve` fue 8 ms y la mayor parte fue **espera del bloqueo del jugador** (`lockMs` p99 3,7 ms), seguido de `commit`: el motor de riesgo casi no cuesta. Las solicitudes lentas (> 250 ms) y los errores se loguean siempre como `request lenta o con error`.
+**Dónde se va el tiempo.** Cada reserve mide las etapas: `acquire` (conexión del pool), `lock` (esperar el bloqueo del jugador), `risk` (evaluar, ~0,02 ms), `insertBet`, `exposure`, `updatePlayer`, `commit` y `total`. `GET /metrics` expone p50/p95/p99 por etapa y por ruta. En la corrida local de ~1 000 req/s, el p99 del `reserve` visto por el servidor fue 8 ms (11 ms medido por k6, que suma la red local) y la mayor parte fue **espera del bloqueo del jugador** (`lockMs` p99 3,7 ms), seguido de `commit`: el motor de riesgo casi no cuesta. Las solicitudes HTTP lentas (> 250 ms) y los errores se loguean siempre como `request lenta o con error`, y las decisiones de más de 100 ms también.
 
 **En AWS:** logs a CloudWatch, dashboard `gannar-billetera` (latencia p50/p95/p99 con línea de 300 ms, solicitudes y 5xx, CPU/memoria, instancias sanas, Postgres) y alarmas por p99 > 300 ms, 5xx, instancia no sana, CPU y conexiones de la base, y espacio libre.
 
@@ -310,8 +309,7 @@ Cómo bajar el costo si hiciera falta: RDS Single-AZ (−53 USD, pero sin conmut
 ## Qué falta o es limitado
 
 - **El primer `cdk deploy` necesitó ajustes** que no se veían en `cdk synth` (descripciones de *security groups*, `HOSTNAME` de Next.js en Fargate, región permitida por la organización); ya están corregidos en el repo.
-- **`docker-compose.yml` no se ejecutó de punta a punta**; las imágenes sí se construyen y corren en AWS.
-- **Las pruebas locales corren en una sola máquina** (k6, Postgres y las instancias comparten CPU, sin red). Las de AWS se lanzaron desde un portátil en Argentina hacia Ohio, por lo que **~180 ms de cada medición del cliente son red**; por eso se contrastan con el tiempo medido por el ALB (ver [load/README.md](load/README.md#resultados-en-aws)). No se ejercitaron cargas de 1 000 req/s en AWS: se probaron ~350 req/s.
+- **Las pruebas locales corren en una sola máquina** (k6, Postgres y las instancias comparten CPU, sin red). Las de AWS se lanzaron desde una notebook en Argentina hacia Ohio, por lo que **~180 ms de cada medición del cliente son red**; por eso se contrastan con el tiempo medido por el ALB (ver [load/README.md](load/README.md#resultados-en-aws)). No se ejercitaron cargas de 1 000 req/s en AWS: se probaron ~350 req/s.
 - **Sin autenticación** ni autorización: cualquiera con la URL puede usar el back office y la API del proveedor. Para producción: SSO/OIDC en el back office, firma HMAC o mTLS para el proveedor, y reglas WAF con límites por IP. Está fuera del alcance del enunciado.
 - **TLS a RDS sin verificar el certificado** (`PGSSLMODE=no-verify`): cifrado, pero sin validar el servidor. Endurecimiento: incluir el bundle de CA de RDS y `verify-full`.
 - **Cuotas y eventos ficticios**; la liquidación de la UI ("Simular: ganó/perdió") es una simulación del proveedor.
@@ -332,5 +330,5 @@ packages/shared Esquemas zod, utilidades de dinero, configuración de riesgo y D
 db/migrations   Esquema SQL (CHECKs, índices únicos)
 load/           k6, balanceador de prueba, verify.sql, resultados medidos
 infra/          CDK de AWS, nginx local
-docs/           Diagramas, guion del video
+docs/           Diagramas
 ```
