@@ -93,7 +93,7 @@ Todas las rutas existen en `/` y en `/api` (el ALB envía `/api/*` a la API sin 
 
 Códigos HTTP: `200` toda decisión de negocio (incluida una apuesta **rechazada**: es una respuesta válida), `404 BET_NOT_FOUND`, `409` para conflictos reales (`RESERVE_ID_CONFLICT`: mismo `reserveId` con otro jugador o monto; `SETTLE_CONFLICT`; `BET_REJECTED`; `BET_CANCELLED`; `BET_SETTLED`), `422` datos inválidos (`PAYOUT_ABOVE_POTENTIAL`, `INVALID_RULES`), `503 + Retry-After` ante errores transitorios de la base.
 
-Back office (sin autenticación, ver [límites](#qué-falta-o-es-limitado)): `GET /bo/summary`, `/bo/players`, `/bo/players/:id`, `/bo/decisions`, `/bo/bets/:reserveId` (explicación completa), `/bo/exposure`, `GET|PUT /bo/rules` (con `expectedVersion` y cabecera `x-operator`), `/bo/rules/history`, `/bo/simulator`. Salud: `/health`, `/health/live`; métricas: `/metrics`.
+Back office (sin autenticación, ver [límites](#qué-falta-o-es-limitado)): `GET /bo/summary`, `/bo/players`, `/bo/players/:id`, `/bo/decisions`, `/bo/bets/:reserveId` (explicación completa), `/bo/exposure`, `GET|PUT /bo/rules` (con `expectedVersion` y cabecera `x-operator`), `/bo/rules/history`, `/bo/simulator`. Salud: `/health`, `/health/live`; métricas: `/metrics`. Jugador: `GET /players/:id` (solo lectura, 404 si no existe) y `PUT /players/:id` (alta idempotente con saldo simulado); un jugador desconocido que apuesta también se crea con su depósito inicial.
 
 ---
 
@@ -212,7 +212,7 @@ El enunciado deja varios puntos abiertos. Estos son los que se asumieron y por q
 6. **Un rechazo es una respuesta `200` con `decision: REJECTED`**, no un error HTTP, porque es un resultado de negocio esperado y así el proveedor no lo reintenta como si fuera una falla.
 7. **El pago potencial no se confía:** se recalcula como monto × cuotas y se rechaza si difiere más de la tolerancia.
 8. **Una moneda por jugador**; una apuesta en otra moneda se rechaza.
-9. **Eventos y cuotas del front son ficticios** (`apps/api/src/events.ts`): 5 partidos, dos en vivo. El proveedor real enviaría sus propias cuotas.
+9. **Eventos y cuotas del front son ficticios** (`apps/api/src/modules/events/fixtures.ts`): 5 partidos, dos en vivo. El proveedor real enviaría sus propias cuotas.
 10. **Sin autenticación en el back office ni en la API del proveedor** (ver límites). El operador se identifica con un nombre libre que queda en el historial.
 
 ---

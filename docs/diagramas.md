@@ -27,6 +27,7 @@ flowchart LR
     RISK[Motor de riesgo<br/>funciones puras]
     RULES[(Cache de reglas<br/>version + LISTEN)]
     BOSVC[BackOffice<br/>consultas y explicaciones]
+    PLSVC[PlayersRepository<br/>alta y consulta de jugadores]
     SIMCTL[SimController<br/>lanza y detiene simulaciones]
     OBS[Logs por etapa + /metrics]
   end
@@ -50,6 +51,8 @@ flowchart LR
   RISK -. lee .-> RULES
   RULES <--> RR
   ROUTES --> BOSVC --> BETS & PL & EXP & RR
+  ROUTES --> PLSVC --> PL
+  WALLET -. "alta de jugador nuevo" .-> PLSVC
   BO -- "PUT /bo/rules" --> RR
   RR -. "NOTIFY rules_changed" .-> RULES
   BO -- "start / stop" --> SIMCTL --> SR
@@ -79,7 +82,8 @@ sequenceDiagram
     Note over API: assess(): señales del jugador + de la apuesta,<br/>nivel, limites, moneda, pago = monto x cuotas, fondos
     alt rechazada
       API->>DB: INSERT bet REJECTED (motivos, señales, version de reglas, tiempos)
-      Note over DB: balance y reserved NO cambian
+      API->>DB: UPDATE player: solo nivel y contadores de riesgo
+      Note over DB: balance y reserved NO cambian, sin ledger
     else aceptada
       API->>DB: INSERT bet RESERVED
       API->>DB: UPSERT exposure (shard) ... WHERE liability + x <= presupuesto
@@ -101,10 +105,17 @@ sequenceDiagram
     API->>DB: INSERT pending_settlements, responde PENDING_DEBIT
     Note over API,DB: al llegar el debit se aplica el resultado en la misma transaccion
   else DEBITED
-    API->>DB: WON: balance += pago, ledger PAYOUT, libera exposicion; LOST: libera exposicion
+    API->>DB: WON: balance += pago, ledger PAYOUT, libera exposicion
+    API->>DB: LOST: solo libera exposicion
   end
   Prov->>API: POST /wallet/cancel (reserveId)
-  API->>DB: RESERVED: libera retencion; DEBITED: devuelve el monto; SETTLED: 409
+  alt RESERVED
+    API->>DB: libera la retencion, ledger RELEASE, libera exposicion
+  else DEBITED
+    API->>DB: devuelve el monto, ledger REFUND, libera exposicion
+  else SETTLED
+    API-->>Prov: 409, ya liquidada
+  end
 ```
 
 ### 1c. Qué pasa cuando algo falla
