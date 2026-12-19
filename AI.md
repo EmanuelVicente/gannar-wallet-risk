@@ -14,18 +14,18 @@ Quién hizo qué: el enunciado, el plan de fases, las decisiones de alcance (des
 
 ## Cómo se trabajó
 
-1. **Primero un plan**, antes de código: se pidió "armar un plan paso a paso entendiendo qué estamos haciendo" y se acordó una división en fases (esquema y dinero → motor de riesgo → API → simulador → front → carga → AWS → entregables). Esto evitó empezar por la interfaz y dejar el dinero para el final, que es donde un error cuesta más.
+1. **Primero un plan**, antes de código: se pidió un plan paso a paso, con cada decisión explicada, y se acordó una división en fases (esquema y dinero → motor de riesgo → API → simulador → front → carga → AWS → entregables). Esto evitó empezar por la interfaz y dejar el dinero para el final, que es donde un error cuesta más.
 2. **Diseño del dinero antes que todo lo demás**: se decidió la máquina de estados, los bloqueos y las restricciones de la base antes de escribir endpoints.
 3. **Cada fase terminaba con evidencia**: tests en verde, o una medición, antes de pasar a la siguiente.
 
-## Prompts que resultaron útiles
+## Cómo se dirigió a la IA
 
-Los dos prompts que condujeron el trabajo (el segundo se escribió en inglés; aquí traducido):
+El trabajo se condujo con dos instrucciones principales (resumidas, no transcritas):
 
-- *"Tengo este enunciado, me gustaría que armemos un plan para hacerlo paso a paso entendiendo qué estamos haciendo."* Produjo un plan con fases y criterios de aceptación en lugar de un volcado de código, más tres preguntas de alcance (desplegar en AWS real, que el asistente escriba el código y explique cada decisión, y tomar la marca del sitio de GANNAR).
-- *"Implementá el plan tal como está especificado, sin editar el archivo del plan; las tareas ya están creadas, marcalas en curso a medida que avanzás y no pares hasta completarlas todas."* Mantuvo el trabajo ordenado por fases con una lista de tareas visible.
+1. **Planificar antes de programar.** Se entregó el enunciado y se pidió elaborar un plan por fases, avanzando paso a paso y explicando cada decisión. El resultado fue un plan con criterios de aceptación, y no un volcado de código. Además planteó tres preguntas de alcance, que se resolvieron antes de empezar: desplegar en AWS real, que el asistente escriba el código y justifique cada decisión, y adoptar la identidad visual del sitio de GANNAR.
+2. **Ejecutar el plan tal como fue acordado.** Se pidió implementarlo sin modificar el documento del plan, mantener una lista de tareas actualizada con el avance de cada fase y continuar hasta completarlas todas. Esto mantuvo el trabajo ordenado por fases y con un avance trazable.
 
-Lo que hizo útil al plan, y que se aplicó fase por fase: **definir el dinero antes que la interfaz** (máquina de estados, bloqueos y restricciones de la base antes de los endpoints); **escribir la prueba que falsaría cada garantía** ("50 `debit` idénticos en paralelo", "100 reservas del mismo jugador con fondos para 20") y no solo el caso feliz; y **medir antes de afirmar** (la comparación 1 contra 8 shards de exposición).
+Qué hizo efectivo este enfoque, y que se aplicó fase por fase: **definir el dinero antes que la interfaz** (máquina de estados, bloqueos y restricciones de la base antes de los endpoints); **escribir la prueba que falsaría cada garantía** ("50 `debit` idénticos en paralelo", "100 reservas del mismo jugador con fondos para 20") y no solo el caso feliz; y **medir antes de afirmar** (la comparación 1 contra 8 shards de exposición).
 
 ## Respuestas de la IA que se descartaron o corrigieron
 
