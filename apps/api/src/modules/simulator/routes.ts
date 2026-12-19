@@ -1,11 +1,11 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { parse } from '../../http/validate';
-import type { SimController } from './controller';
+import type { SimulatorService } from './service';
 
 /** Simulador de actividad (para probar el servicio sin hacer clic manualmente). */
 export const simulatorRoutes =
-  ({ sim }: { sim: SimController }): FastifyPluginAsync =>
+  ({ sim }: { sim: SimulatorService }): FastifyPluginAsync =>
   async (r) => {
     r.get('/bo/simulator', async () => sim.status());
     r.post('/bo/simulator/start', async (req) => {

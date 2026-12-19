@@ -28,7 +28,7 @@ flowchart LR
     RULES[(Cache de reglas<br/>version + LISTEN)]
     BOSVC[BackOffice<br/>consultas y explicaciones]
     PLSVC[PlayersRepository<br/>alta y consulta de jugadores]
-    SIMCTL[SimController<br/>lanza y detiene simulaciones]
+    SIMCTL[SimulatorService<br/>lanza y detiene simulaciones]
     OBS[Logs por etapa + /metrics]
   end
 

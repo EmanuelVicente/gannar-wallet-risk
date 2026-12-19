@@ -12,7 +12,7 @@ export interface SimParams {
 const ACTIVE = `ended_at IS NULL AND heartbeat_at > now() - interval '15 seconds'`;
 
 /** Lanza y controla el simulador desde el back office (el estado vive en Postgres). */
-export class SimController {
+export class SimulatorService {
   constructor(
     private readonly db: Db,
     private readonly targetUrl: string,

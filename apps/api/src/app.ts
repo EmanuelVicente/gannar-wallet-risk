@@ -13,7 +13,7 @@ import { PlayersRepository } from './modules/players/players';
 import { playersRoutes } from './modules/players/routes';
 import type { RulesStore } from './modules/risk/rules-store';
 import { riskRoutes } from './modules/risk/routes';
-import { SimController } from './modules/simulator/controller';
+import { SimulatorService } from './modules/simulator/service';
 import { simulatorRoutes } from './modules/simulator/routes';
 import { WalletService } from './modules/wallet/service';
 import { walletRoutes } from './modules/wallet/routes';
@@ -50,7 +50,7 @@ export async function buildApp({ config, db, rules }: AppDeps): Promise<{ app: F
   );
   const players = new PlayersRepository(db);
   const bo = new BackOffice(db, config.exposureShards);
-  const sim = new SimController(db, config.simTargetUrl, app.log);
+  const sim = new SimulatorService(db, config.simTargetUrl, app.log);
 
   await app.register(cors, { origin: true });
   registerMetricsHook(app, metrics);
