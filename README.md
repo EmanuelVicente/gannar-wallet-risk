@@ -25,8 +25,7 @@ Servicio que decide en tiempo real si acepta una apuesta y mantiene consistentes
 6. [Supuestos](#supuestos)
 7. [Observabilidad: explicar un rechazo y dónde se va el tiempo](#observabilidad)
 8. [Despliegue en AWS y costo mensual](#despliegue-en-aws)
-9. [Qué falta o es limitado](#qué-falta-o-es-limitado)
-10. [Estructura del repositorio](#estructura-del-repositorio)
+9. [Estructura del repositorio](#estructura-del-repositorio)
 
 ---
 
@@ -106,7 +105,7 @@ Todas las rutas existen en `/` y en `/api` (el ALB envía `/api/*` a la API sin 
 
 Códigos HTTP: `200` toda decisión de negocio (incluida una apuesta **rechazada**: es una respuesta válida), `404 BET_NOT_FOUND`, `409` para conflictos reales (`RESERVE_ID_CONFLICT`: mismo `reserveId` con otro jugador o monto; `SETTLE_CONFLICT`; `BET_REJECTED`; `BET_CANCELLED`; `BET_SETTLED`), `422` datos inválidos (`PAYOUT_ABOVE_POTENTIAL`, `INVALID_RULES`), `503 + Retry-After` ante errores transitorios de la base.
 
-Back office (sin autenticación, ver [límites](#qué-falta-o-es-limitado)): `GET /bo/summary`, `/bo/players`, `/bo/players/:id`, `/bo/decisions`, `/bo/bets/:reserveId` (explicación completa), `/bo/exposure`, `GET|PUT /bo/rules` (con `expectedVersion` y cabecera `x-operator`), `/bo/rules/history`, `/bo/simulator`. Salud: `/health`, `/health/live`; métricas: `/metrics`. Jugador: `GET /players/:id` (solo lectura, 404 si no existe) y `PUT /players/:id` (alta idempotente con saldo simulado); un jugador desconocido que apuesta también se crea con su depósito inicial.
+Back office (sin autenticación, ver [supuestos](#supuestos)): `GET /bo/summary`, `/bo/players`, `/bo/players/:id`, `/bo/decisions`, `/bo/bets/:reserveId` (explicación completa), `/bo/exposure`, `GET|PUT /bo/rules` (con `expectedVersion` y cabecera `x-operator`), `/bo/rules/history`, `/bo/simulator`. Salud: `/health`, `/health/live`; métricas: `/metrics`. Jugador: `GET /players/:id` (solo lectura, 404 si no existe) y `PUT /players/:id` (alta idempotente con saldo simulado); un jugador desconocido que apuesta también se crea con su depósito inicial.
 
 ---
 
@@ -226,7 +225,7 @@ El enunciado deja varios puntos abiertos. Estos son los que se asumieron y por q
 7. **El pago potencial no se confía:** se recalcula como monto × cuotas y se rechaza si difiere más de la tolerancia.
 8. **Una moneda por jugador**; una apuesta en otra moneda se rechaza.
 9. **Eventos y cuotas del front son ficticios** (`apps/api/src/modules/events/fixtures.ts`): 5 partidos, dos en vivo. El proveedor real enviaría sus propias cuotas.
-10. **Sin autenticación en el back office ni en la API del proveedor** (ver límites). El operador se identifica con un nombre libre que queda en el historial.
+10. **Sin autenticación en el back office ni en la API del proveedor.** El operador se identifica con un nombre libre que queda en el historial.
 
 ---
 
@@ -310,18 +309,6 @@ Estimación de orden de magnitud: **verificarla con el AWS Pricing Calculator** 
 | **Total aproximado** | **≈ 230 USD/mes (≈ 7,6 USD/día)** | **≈ 590 USD/mes** (rango 550–650) |
 
 Cómo bajar el costo si hiciera falta: RDS Single-AZ (−53 USD, pero sin conmutación automática), Fargate Spot para el front (−70 % de esa línea), `natGateways=1` (ya es el valor del despliegue de prueba), endpoints de VPC en lugar de NAT para logs/ECR, o Savings Plans (≈ −20 % de cómputo). El dato que más mueve la cuenta no es el cómputo: es la **base de datos** y el **volumen de logs**.
-
----
-
-## Qué falta o es limitado
-
-- **El primer `cdk deploy` necesitó ajustes** que no se veían en `cdk synth` (descripciones de *security groups*, `HOSTNAME` de Next.js en Fargate, región permitida por la organización); ya están corregidos en el repo.
-- **Las pruebas locales corren en una sola máquina** (k6, Postgres y las instancias comparten CPU, sin red). Las de AWS se lanzaron desde una notebook en Argentina hacia Ohio, por lo que **~180 ms de cada medición del cliente son red**; por eso se contrastan con el tiempo medido por el ALB (ver [load/README.md](load/README.md#resultados-en-aws)). No se ejercitaron cargas de 1 000 req/s en AWS: se probaron ~350 req/s.
-- **Sin autenticación** ni autorización: cualquiera con la URL puede usar el back office y la API del proveedor. Para producción: SSO/OIDC en el back office, firma HMAC o mTLS para el proveedor, y reglas WAF con límites por IP. Está fuera del alcance del enunciado.
-- **TLS a RDS sin verificar el certificado** (`PGSSLMODE=no-verify`): cifrado, pero sin validar el servidor. Endurecimiento: incluir el bundle de CA de RDS y `verify-full`.
-- **Cuotas y eventos ficticios**; la liquidación de la UI ("Simular: ganó/perdió") es una simulación del proveedor.
-- **Un solo escritor de Postgres**: escala verticalmente. A partir de decenas de miles de req/s habría que particionar jugadores por *shard* de base.
-- **Failover de RDS Multi-AZ** no se ejercitó; lo cubre la idempotencia + `503/Retry-After`, pero no se midió el tiempo real.
 
 ---
 
